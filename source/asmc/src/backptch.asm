@@ -35,8 +35,6 @@ BackPatch proc fastcall uses rsi rdi rbx _sym:asym_t
 
     .for ( rsi = rcx, rbx = [rsi].bp_fixup : rbx : rbx = [rbx].nextbp )
 
-        .continue .if ( [rbx].options == OPTJ_NONE )
-
         ; all relative fixups should occure only at first pass and they signal forward references
         ; they must be removed after patching or skiped ( next processed as normal fixup )
 

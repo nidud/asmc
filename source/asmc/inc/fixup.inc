@@ -51,12 +51,11 @@ ELF64_DISALLOWED	equ 0x0F00 ; exclude SEG, PTR16, PTR32, HIBYTE
 
 .enum fixup_options {
     OPTJ_NONE,		; 0 no jmp/call/push
-    OPTJ_JMPS,		; 1 Jmp short
-    OPTJ_EXPLICIT,	; 2
-    OPTJ_EXTEND,	; 3 Jcc for 8086/186/286
-    OPTJ_JXX,		; 4 Jcc for 80386/...
-    OPTJ_CALL,		; 5
-    OPTJ_PUSH		; 6
+    OPTJ_EXPLICIT,	; 1
+    OPTJ_EXTEND,	; 2 Jcc for 8086/186/286
+    OPTJ_JXX,		; 3 Jcc for 80386/...
+    OPTJ_CALL,		; 4
+    OPTJ_PUSH		; 5
     }
 
 FX_ORGOCCURED		equ 0x02

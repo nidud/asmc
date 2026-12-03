@@ -537,7 +537,7 @@ endif
     endp
 endif
 
-ifdef _WIN64
+if defined(_WIN64) and not defined(__UNIX__)
 OPTION FRAME:AUTO
 start proc frame:ExceptionHandler
 else

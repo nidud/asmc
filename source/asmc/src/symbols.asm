@@ -638,7 +638,7 @@ SymMakeAllSymbolsPublic proc __ccall uses rsi rdi
                       ![rdi].asym.included && ah != '&' )
                     xor ecx,ecx
                     .if ( ah == '$' )
-                        .if ( ( al == 'D' || al == 'F' ) && [rdi].asym.name_size == 6 )
+                        .if ( ( al == 'D' || al == 'F' ) && [rdi].asym.name_size == 11 )
                             inc ecx
                         .elseif ( ( al == 'T' || al == 'I' ) && [rdi].asym.name_size == 8 )
                             inc ecx

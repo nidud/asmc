@@ -313,6 +313,8 @@ knownstructs string_t \
 
 .code
 
+.pragma warning(disable:8012)
+
 write_logo proc
     .if ( !banner )
         mov banner,1

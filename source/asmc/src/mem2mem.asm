@@ -487,8 +487,6 @@ endif
 
 Const64Field proc __ccall private uses rsi rdi rbx inst:uint_t, type:uint_t, name:string_t, offs:uint_t, value:qword
 
-   .new notinst:int_t = 0
-
     ldr ebx,inst
     ldr rsi,name
     ldr edi,offs
@@ -496,17 +494,20 @@ Const64Field proc __ccall private uses rsi rdi rbx inst:uint_t, type:uint_t, nam
     .if ( type == T_QWORD )
         mov type,T_DWORD
     .endif
-    .if ( ebx == T_AND )
-        mov notinst,T_NOT
-    .endif
     mov ecx,dword ptr value
     .if ( ecx )
-        AddLineQueueX( " %r %r ptr %s[%d], %r 0x%x", ebx, type, rsi, edi, notinst, ecx )
+        .if ( ebx == T_AND )
+            not ecx
+        .endif
+        AddLineQueueX( " %r %r ptr %s[%d], 0x%x", ebx, type, rsi, edi, ecx )
     .endif
     mov ecx,dword ptr value[4]
     .if ( ecx )
+        .if ( ebx == T_AND )
+            not ecx
+        .endif
         add edi,4
-        AddLineQueueX( " %r %r ptr %s[%d], %r 0x%x", ebx, type, rsi, edi, notinst, ecx )
+        AddLineQueueX( " %r %r ptr %s[%d], 0x%x", ebx, type, rsi, edi, ecx )
     .endif
     ret
     endp

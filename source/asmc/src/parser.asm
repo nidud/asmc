@@ -1075,7 +1075,12 @@ idata_nofixup proc __ccall private uses rsi rdi rbx CodeInfo:ptr code_info, Curr
        .return NOT_ERROR
     .endif
 
-    .if ( [rdi].hvalue > 0 )
+    mov eax,[rdi].value
+    mov edx,[rdi].hvalue
+    ;
+    ; Masm allow signed values: m64,-4294967295 --> m64,1
+    ;
+    .ifs ( edx > 0 || edx < -1 || ( edx == -1 && eax >= 0 && ![rdi].negative && [rsi].Ofssize >= USE32 ) )
 
         ; COMISD mem_float,imm_float64
         ; MOV mem.field,imm64 - record7.asm
@@ -1090,7 +1095,12 @@ idata_nofixup proc __ccall private uses rsi rdi rbx CodeInfo:ptr code_info, Curr
                .return( NOT_ERROR )
             .endif
         .endif
-        .return EmitConstError()
+        ;
+        ; NOT FFFF0000 --> FFFFFFFF0000FFFF --> error (ml64)
+        ;
+        .if !( edx == -1 && [rsi].token == T_AND )
+            .return asmerr( 2084 )
+        .endif
     .endif
 
     ; v2.06: code simplified.

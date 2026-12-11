@@ -7,7 +7,7 @@
 
 ifndef _ASMC_VER
 define _ASMC_VER    241
-define _ASMC_BUILD  5
+define _ASMC_BUILD  6
 define _ASMC_MAJOR  (_ASMC_VER / 100)
 define _ASMC_MINOR  (_ASMC_VER MOD 100)
 
@@ -704,14 +704,17 @@ define PE_DLL               0x04
     ostype                  db ?    ; operating system
     simseg_init             db ?    ; simplified segm dir flags
     simseg_defd             db ?    ; v2.09: flag if seg was defined before simseg dir
-    CommentDataInCode       db ?    ; OMF: emit coment records about data in code segs
     prologuemode            db ?    ; current PEM_ enum value for OPTION PROLOGUE
     epiloguemode            db ?    ; current PEM_ enum value for OPTION EPILOGUE
     invoke_exprparm         db ?    ; flag: forward refs for INVOKE params ok?
     cv_opt                  db ?    ; option codeview
-    emulator                db ?    ; option emulator
+    record
+     CommentDataInCode      db: 1 ? ; OMF: emit coment records about data in code segs
+     emulator               db: 1 ? ; option emulator
+     NoSignExtend           db: 1 ? ; option nosignextend
+     defFlat                db: 1 ? ; v2.22: option segment:flat - default for segment definitions
+    ends
     frame_auto              db ?    ; win64 only
-    NoSignExtend            db ?    ; option nosignextend
     loopalign               db ?    ; OPTION:LOOPALIGN setting
     casealign               db ?    ; OPTION:CASEALIGN setting
     floatformat             db ?    ; option floatformat:<e|f|g>

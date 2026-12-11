@@ -115,8 +115,7 @@ output_opc proc __ccall uses rdi rbx
     ;; FCLEX, FDISI, FENI, FINIT, FSAVEx, FSTCW, FSTENVx, FSTSW
 
     mov eax,[rdi].prefix
-    .if ( MODULE.emulator == TRUE &&
-          [rsi].Ofssize == USE16 && [rdi].cpu.Fpu && eax != AP_NO_FWAIT )
+    .if ( MODULE.emulator && [rsi].Ofssize == USE16 && [rdi].cpu.Fpu && eax != AP_NO_FWAIT )
 
         mov fpfix,TRUE
 

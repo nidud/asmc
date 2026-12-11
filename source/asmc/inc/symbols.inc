@@ -151,6 +151,7 @@ IS_SIGNED proto watcall :byte {
     record
      casesensitive  db : 1 ?        ; casemap on creation: -D<id> is case sensitive
      const_type     db : 1 ?        ; const value from type: <id> = BYTE
+     IsGenerated    db : 1 ?        ; symbol is generated (label/string/float)
     ends
     state           db ?
     mem_type        db ?

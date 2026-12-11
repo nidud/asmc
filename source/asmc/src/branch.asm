@@ -174,10 +174,14 @@ process_branch proc __ccall uses rsi rdi rbx CodeInfo:ptr code_info, CurrOpnd:dw
         mov eax,Parse_Pass
         and eax,0xFF
         mov ecx,adr
+if 0 ; v2.22: see branch1.asm
         .ifs ( state == SYM_INTERNAL && [rdi].asmpass != al && [rdi].offs < ecx )
         .else
             mov adr,[rdi].offs ; v2.02: init addr, so sym->offset isn't changed
         .endif
+else
+        mov adr,[rdi].offs ; v2.02: init addr, so sym->offset isn't changed
+endif
         mov symseg,[rdi].segm
 
         .if ( rax == NULL || rax != CurrSeg )

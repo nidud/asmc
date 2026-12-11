@@ -105,6 +105,7 @@ union
   is_dot	dd : 1 ?	; v2.10: see regression test dotop5.asm
   curpc_used	dd : 1 ?	; v2.37.65: label - $
   const_type	dd : 1 ?	; v2.38.05: constant was a type
+  const_unary	dd : 1 ?	; v2.41.06: Masm bug: NOT FFFF0000 --> FFFFFFFF0000FFFF --> error
  ends
 ends
 mem_type	uchar_t ?

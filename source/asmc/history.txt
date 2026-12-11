@@ -5,6 +5,7 @@ Change Log File for ASMC
 Changes in 2.42 - xx xxx 2026
 - fixed High/Low surrogate handling for \U and UTF8
 - fixed option -Zf -- local strings was made public
+- added missing error for neg const values (64-bit)
 
 Changes in 2.41 - 8 Nov 2026
 - added AVI to resource (option -res only)

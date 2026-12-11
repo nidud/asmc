@@ -568,7 +568,6 @@ unaryop proc __ccall private uses rsi rdi rbx uot:unary_operand_types,
         .switch pascal
         .case ( [rdi].inst != EMPTY )
             .if ( [rdi].sym )
-
                 mov eax,[rdi].inst
                 .switch eax
                 .case T_LOW
@@ -605,6 +604,7 @@ unaryop proc __ccall private uses rsi rdi rbx uot:unary_operand_types,
             mov rbx,[rdi].type
             .switch pascal
             .case ( [rdi].is_type )
+                mov [rdi].hvalue,0
                 .if ( rbx && [rbx].typekind == TYPE_RECORD )
                     mov [rdi].value,[rbx].total_size
                 .endif
@@ -3019,6 +3019,25 @@ else
                     not [esi].h64_l
                     not [esi].h64_h
 endif
+                .else
+                    ;
+                    ; v2.41.06: ml64 extend the value to 64-bit, ml do not
+                    ;
+                    ; There is a "bug" in Masm handling 64-bit const values:
+                    ;
+                    ;       mov eax,NOT 0FFFF0000h      -- no error
+                    ;       add eax,NOT 0FFFF0000h      -- error (sub/and/...)
+                    ;       mov m64,0FFFFFFFF00000001h  -- error
+                    ;       mov m64,-4294967295         -- no error (mov m64,1)
+                    ;
+                    ; Asmc currently handle this as follows:
+                    ;
+                    ;       mov eax,NOT 0FFFF0000h      -- no error
+                    ;       add eax,NOT 0FFFF0000h      -- no error
+                    ;       mov m64,0FFFFFFFF00000001h  -- error
+                    ;       mov m64,-4294967295         -- no error (...)
+                    ;
+                    mov [rsi].const_unary,1
                 .endif
             .else
                 xor eax,eax

@@ -17,6 +17,7 @@ include expreval.inc
 include tokenize.inc
 include input.inc
 include proc.inc
+include segment.inc
 
 define MAX_LOOP_ALIGN 16
 define MAX_CASE_ALIGN 16
@@ -199,8 +200,8 @@ OptionDirective proc __ccall uses rsi rdi rbx i:int_t, tokenarray:token_t
             inc i
             SymSetCmpFunc()
         .case OP_PROC ; PRIVATE | PUBLIC | EXPORT
-            .while ( [rbx].token != T_FINAL )
 
+            .while ( [rbx].token != T_FINAL )
                 .switch ( [rbx].token )
                 .case T_ID
                     .if ( [rbx].hash1 == HASH(PRIVATE) )
@@ -347,12 +348,17 @@ endif
             .endif
         .case OP_OFFSET ;; GROUP | FLAT | SEGMENT
             ;
-            ; default is GROUP.
+            ; default is GROUP; model .flat changes it to FLAT;
+            ; if -Zm is set and no model is defined, default is SEGMENT;
             ; determines result of OFFSET operator fixups if .model isn't set.
             ;
             .if ( [rbx].hash1 == HASH(GROUP) )
                 mov MODULE.offsettype,OT_GROUP
             .elseif ( [rbx].hash1 == HASH(FLAT) )
+                .ifd ( GetCurrCpu() < P_386 )
+                    .return asmerr( 2085 )
+                .endif
+                DefineFlatGroup() ; v2.22: added, Masm-compatible
                 mov MODULE.offsettype,OT_FLAT
             .elseif ( [rbx].hash1 == HASH(SEGMENT) )
                 mov MODULE.offsettype,OT_SEGMENT
@@ -366,24 +372,30 @@ endif
             ; externals defined outside of segments.
             ;
             .if ( [rbx].token == T_RES_ID && [rbx].tokval == T_FLAT )
-                .ifd ( GetCurrCpu() >= P_64 )
-                    mov MODULE.defOfssize,USE64
+                GetCurrCpu()
+                .if ( eax >= P_64 )
+                    mov eax,USE64
+                .elseif ( eax < P_386 )
+                    .return asmerr( 2085 )
                 .else
-                    mov MODULE.defOfssize,USE32
+                    DefineFlatGroup() ; v2.22: added, Masm-compatible
+                    mov MODULE.defFlat,1
+                    mov eax,USE32
                 .endif
             .elseif ( [rbx].token == T_ID )
                 .if ( [rbx].hash1 == HASH(USE16) )
-                    mov MODULE.defOfssize,USE16
+                    mov eax,USE16
                 .elseif ( [rbx].hash1 == HASH(USE32) )
-                    mov MODULE.defOfssize,USE32
+                    mov eax,USE32
                 .elseif ( [rbx].hash1 == HASH(USE64) )
-                    mov MODULE.defOfssize,USE64
+                    mov eax,USE64
                 .else
                     .break
                 .endif
             .else
                 .break
             .endif
+            mov MODULE.defOfssize,al
             inc i
         .case OP_AVXENCODING ; : PREFER_FIRST, PREFER_VEX, PREFER_VEX3, PREFER_EVEX, NO_EVEX
             .if ( [rbx].hash1 == HASH(PREFER_FIRST) )

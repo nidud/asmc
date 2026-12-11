@@ -427,7 +427,7 @@ res(DEFINED,	defined,	RWT_BINARY_OP, 0, 11, 0, P_86, 0 )
 
 res(DUP,	dup,		RWT_RES_ID, 0, 0, 0, P_86, 0)
 res(ADDR,	addr,		RWT_RES_ID, 0, 0, 0, P_86, 0)
-res(FLAT,	flat,		RWT_RES_ID, 0, 0, 0, P_86, 0)
+res(FLAT,	flat,		RWT_RES_ID, 0, 0, 0, P_386, 0)
 res(VARARG,	vararg,		RWT_RES_ID, 0, 0, 0, P_86, 0)
 res(FRAME,	frame,		RWT_RES_ID, 0, 0, RWF_X64, P_64, 0)
 

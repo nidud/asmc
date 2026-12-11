@@ -311,6 +311,12 @@ CreateSegment proc fastcall private uses rdi s:asym_t, name:string_t, add_global
         mov [rcx].seg_info.alignment,4 ; this is PARA (2^4)
         mov [rcx].seg_info.combine,COMB_INVALID
 
+        ; v2.22: for OPTION SEGMENT:FLAT, set segment's group
+
+        .if ( MODULE.defFlat )
+            mov [rcx].seg_info.sgroup,MODULE.flat_grp
+        .endif
+
         ; null class name, in case none is mentioned
 
         mov [rdi].asym.next,NULL
@@ -378,6 +384,14 @@ GrpDir proc __ccall uses rsi rdi rbx i:int_t, tokenarray:token_t
             .endif
             .if ( rsi == NULL || [rsi].asym.state == SYM_UNDEFINED )
                 mov rsi,CreateSegment( rsi, name, TRUE )
+
+                ; v2.22: the group field may now contain FLAT ref, must be cleared
+
+                mov rcx,[rsi].asym.seginfo
+                mov rax,MODULE.flat_grp
+                .if ( rax == [rcx].seg_info.sgroup )
+                    mov [rcx].seg_info.sgroup,NULL
+                .endif
 
                 ; inherit the offset magnitude from the group
 
@@ -1151,15 +1165,24 @@ SegmentDir proc __ccall uses rsi rdi rbx i:int_t, tokenarray:token_t
 
             mov [rdi].seg_info.sgroup,MODULE.flat_grp
            .endc
-        .case INIT_OFSSIZE
+        .case INIT_OFSSIZE ; USE16, USE32, USE64
             mov rcx,type
             mov [rdi].seg_info.Ofssize,[rcx].typeinfo.value
 
             ; v2.17: if .model FLAT, put USE64 segments into flat group.
             ; be aware that the "flat" attribute affects fixups of non-flat items for -pe format.
+            ; v2.22: prefer to query defFlat, so this works with OPTION SEGMENT:FLAT as well
+            ;.if ( [rcx].typeinfo.value == USE64 && MODULE._model == MODEL_FLAT )
 
-            .if ( [rcx].typeinfo.value == USE64 && MODULE._model == MODEL_FLAT )
-                mov [rdi].seg_info.sgroup,MODULE.flat_grp
+            mov rax,MODULE.flat_grp
+            .if ( [rcx].typeinfo.value == USE64 && MODULE.defFlat )
+                mov [rdi].seg_info.sgroup,rax
+            .endif
+
+            ; v2.22: 16-bit segments are not automatically added to the FLAT group
+
+            .if ( [rcx].typeinfo.value < USE32 && rax == [rdi].seg_info.sgroup )
+                mov [rdi].seg_info.sgroup,NULL
             .endif
             .endc
         .case INIT_CHAR_INFO
@@ -1312,7 +1335,10 @@ endif
     mov esi,SetOfssize()
     .if ( newseg && [rdi].seg_info.segtype == SEGTYPE_CODE )
         .if ( Options.debug_symbols == 4 && CV8Label == NULL )
-            mov CV8Label,CreateLabel( NULL, "$$000000", 0, 0, 0 )
+            mov CV8Label,CreateLabel( NULL, "$$000000", MT_NEAR, 0, 0 )
+            .if ( rax )
+                mov [rax].asym.IsGenerated,1
+            .endif
         .endif
         .if ( !ImageBase && Options.output_format == OFORMAT_BIN && Options.sub_format != SFORMAT_NONE )
             .new ti:qualified_type

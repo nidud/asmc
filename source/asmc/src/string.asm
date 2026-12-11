@@ -849,6 +849,11 @@ GenerateCString proc __ccall uses rsi rdi rbx i:int_t, tokenarray:token_t
                 AddLineQueueX( " %s %r", &curseg, T_ENDS )
                 AddLineQueue( b_seg )
                 InsertLineQueue()
+                .if ( Parse_Pass == PASS_1 )
+                    .if SymFind( b_label ) ; added for -Zf and -Zi
+                        mov [rax].asym.IsGenerated,1
+                    .endif
+                .endif
             .endif
             tstrcpy( CurrSource, buffer )
             Tokenize( CurrSource, 0, tokenarray, TOK_DEFAULT )
@@ -1076,6 +1081,11 @@ CString proc __ccall private uses rsi rdi rbx buffer:string_t, tokenarray:token_
                     AddLineQueueX( " %r", ecx )
                 .endif
                 InsertLineQueue()
+                .if ( Parse_Pass == PASS_1 )
+                    .if SymFind( dlabel ) ; added for -Zf and -Zi
+                        mov [rax].asym.IsGenerated,1
+                    .endif
+                .endif
             .endif
              free_line(cursrc)
             .return( 1 )
@@ -1175,6 +1185,11 @@ CreateFloat proc __ccall uses rsi rdi rbx size:int_t, opnd:expr_t, buffer:string
     AddLineQueueX( "%s %r", &curseg, T_ENDS )
     AddLineQueue( &segm )
     InsertLineQueue()
+    .if ( Parse_Pass == PASS_1 )
+        .if SymFind( rsi ) ; added for -Zf and -Zi
+            mov [rax].asym.IsGenerated,1
+        .endif
+    .endif
     .return( 0 )
     endp
 

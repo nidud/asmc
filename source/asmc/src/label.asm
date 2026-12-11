@@ -42,8 +42,8 @@ LabelInit proc __ccall
 
 CreateLabel proc __ccall uses rsi rdi rbx tokenarray:token_t, name:string_t, mem_type:byte, ti:ptr qualified_type, bLocal:int_t
 
-  local adr:uint_t
-  local buffer[20]:char_t
+   .new adr:uint_t
+   .new buffer[20]:char_t
 
     .if ( CurrSeg == NULL )
         asmerr( 2034 )
@@ -66,6 +66,7 @@ CreateLabel proc __ccall uses rsi rdi rbx tokenarray:token_t, name:string_t, mem
         .endif
     .endif
 
+    xor edi,edi
     mov eax,[rsi]
     and eax,0x00FFFFFF
     .if ( eax == '@@' )
@@ -73,16 +74,24 @@ CreateLabel proc __ccall uses rsi rdi rbx tokenarray:token_t, name:string_t, mem
         inc MODULE.anonymous_label
         tsprintf( rsi, "L&_%04u", MODULE.anonymous_label )
         xor ebx,ebx
+        inc edi
+    .elseif ( ax == 'C@' && MODULE.GeneratedCode )
+        .ifd ( tstrlen(rsi) >= 6 )
+            inc edi
+        .endif
     .endif
     .if ( bLocal )
         SymLookupLocal( rbx, rsi )
     .else
         SymLookup( rsi )
     .endif
+    .if ( edi )
+        mov [rax].asym.IsGenerated,1
+    .endif
     mov rdi,rax
 
     .if ( Parse_Pass == PASS_1 )
-        .if( [rdi].asym.state == SYM_EXTERNAL && [rdi].asym.weak )
+        .if ( [rdi].asym.state == SYM_EXTERNAL && [rdi].asym.weak )
             ;
             ; don't accept EXTERNDEF for a local label!
             ;

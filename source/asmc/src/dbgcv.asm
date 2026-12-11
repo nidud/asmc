@@ -2800,7 +2800,6 @@ endif
             ;; v2.10: no UDTs for -Zi0 and -Zi1
             .break .if ( Options.debug_ext < CVEX_NORMAL )
         .case SYM_INTERNAL
-            mov edx,[rsi].asym.predefined
 if EQUATESYMS
             ;; emit constants if -Zi3
             mov ecx,[rsi].asym.isequate
@@ -2811,10 +2810,9 @@ if EQUATESYMS
 else
             mov eax,[rsi].asym.isequate
 endif
-            .if ( ( cv.cv_type == CV_SIGNATURE_C13 && rsi == CV8Label ) || eax || edx ) ;; EQUates?
-                .endc
+            .if ( !eax && ![rsi].asym.predefined && ![rsi].asym.IsGenerated )
+                cv.write_symbol( rsi )
             .endif
-            cv.write_symbol( rsi )
             .endc
         .endsw
     .endw

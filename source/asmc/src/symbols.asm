@@ -630,24 +630,16 @@ SymMakeAllSymbolsPublic proc __ccall uses rsi rdi
                 ; v2.09: symbol already added to public queue?
                 ; v2.10: no @@ code labels
                 ; v2.37.58: no string/float/switch labels
+                ; v2.41.06: added IsGenerated
 
-                movzx eax,word ptr [rcx]
                 .if ( ![rdi].asym.isequate &&
                       ![rdi].asym.predefined &&
                       ![rdi].asym.ispublic &&
-                      ![rdi].asym.included && ah != '&' )
-                    xor ecx,ecx
-                    .if ( ah == '$' )
-                        .if ( ( al == 'D' || al == 'F' ) && [rdi].asym.name_size == 11 )
-                            inc ecx
-                        .elseif ( ( al == 'T' || al == 'I' ) && [rdi].asym.name_size == 8 )
-                            inc ecx
-                        .endif
-                    .endif
-                    .if ( ecx == 0 )
-                        mov [rdi].asym.ispublic,1
-                        AddPublicData( rdi )
-                    .endif
+                      ![rdi].asym.IsGenerated &&
+                      ![rdi].asym.included )
+
+                    mov [rdi].asym.ispublic,1
+                    AddPublicData( rdi )
                 .endif
             .endif
             mov rdi,[rdi].asym.nextitem

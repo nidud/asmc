@@ -111,7 +111,19 @@ SetFixupFrame proc __ccall uses rsi rdi sym:asym_t, ign_grp:char_t
         .case SYM_INTERNAL
         .case SYM_EXTERNAL
             .if( [rsi].asym.segm != NULL )
-                .if( ign_grp == FALSE && GetGroup( rsi ) )
+                ;
+                ; v2.22: experimental: OPTION OFFSET:FLAT
+                ;
+if 1
+                .if ( MODULE.offsettype == OT_FLAT )
+                    mov Frame_Type,FRAME_GRP
+                    mov rax,MODULE.flat_grp
+                    mov rcx,[rax].asym.grpinfo
+                    mov Frame_Datum,[rcx].grp_info.grp_idx
+                .elseif ( ign_grp == FALSE && GetGroup( rsi ) )
+else
+                .if ( ign_grp == FALSE && GetGroup( rsi ) )
+endif
                     mov rcx,[rax].asym.grpinfo
                     mov Frame_Type,FRAME_GRP
                     mov Frame_Datum,[rcx].grp_info.grp_idx

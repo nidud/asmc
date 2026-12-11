@@ -832,11 +832,10 @@ ModuleInit proc private
     add rax,rdx
     mov MODULE.fmtopt,rax
    .new fm:ptr format_options = rax
-    xor eax,eax
+    mov MODULE.CommentDataInCode,0
     .if ( Options.output_format == OFORMAT_OMF && !Options.no_comment_in_code_rec )
-        inc eax
+        mov MODULE.CommentDataInCode,1
     .endif
-    mov MODULE.CommentDataInCode,al
     mov MODULE.error_count,0
     mov MODULE.warning_count,0
     mov MODULE._model,MODEL_NONE

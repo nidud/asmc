@@ -721,10 +721,7 @@ endif
         mov cl,MODULE.Ofssize
         .if ( [rsi].SwitchJump && [rsi].SwitchTable )
             .if ( [rsi].SwitchTData )
-                AddLineQueueX(
-                    ".data\n"
-                    "ALIGN 4\n"
-                    "T$%s label dword", table_addr )
+                AddLineQueueX( "%r\n%r 4\n%st %r %r", T_DOT_DATA, T_ALIGN, table_addr, T_LABEL, T_DWORD )
             .elseif cl == USE64
                 mov table_type,T_QWORD
             .endif
@@ -782,9 +779,9 @@ ifndef ASMC64
                     GetSwitchArg(T_EAX, rsi, rbx)
                     .if ( use_index )
                         .if ( dist < 256 )
-                            AddLineQueueX( " movzx eax, byte ptr [eax+I$%s-(%d)]", table_addr, min )
+                            AddLineQueueX( " movzx eax, byte ptr [eax+%si-(%d)]", table_addr, min )
                         .else
-                            AddLineQueueX( " movzx eax, word ptr [eax*2+I$%s-(%d*2)]", table_addr, min )
+                            AddLineQueueX( " movzx eax, word ptr [eax*2+%si-(%d*2)]", table_addr, min )
                         .endif
                         .if ( MODULE.switch_regax )
                             AddLineQueueX( " jmp [eax*4+%s]", table_addr )
@@ -806,10 +803,10 @@ ifndef ASMC64
                         AddLineQueueX( " push %s", rbx )
                     .endif
                     .if ( dist < 256 )
-                        AddLineQueueX( " movzx %s, byte ptr [%s+I$%s-(%d)]",
+                        AddLineQueueX( " movzx %s, byte ptr [%s+%si-(%d)]",
                             rbx, rbx, table_addr, min )
                     .else
-                        AddLineQueueX( " movzx %s, word ptr [%s*2+I$%s-(%d*2)]",
+                        AddLineQueueX( " movzx %s, word ptr [%s*2+%si-(%d*2)]",
                             rbx, rbx, table_addr, min )
                     .endif
                     .if ( MODULE.switch_regax )
@@ -921,7 +918,7 @@ endif
                         .if ( dist < 256 )
                             mov edx,T_BYTE
                         .endif
-                        AddLineQueueX( " movzx r10, %r ptr [r11+%r*%r-(%d*%r)+(I$%s-%s)]",
+                        AddLineQueueX( " movzx r10, %r ptr [r11+%r*%r-(%d*%r)+(%si-%s)]",
                             edx, ebx, edx, rcx, edx, table_addr, rax )
                         xor ecx,ecx
                         mov ebx,T_R10
@@ -962,10 +959,10 @@ endif
                     mov rcx,min
                     .if ( use_index )
                         .if ( dist < 256 )
-                            AddLineQueueX( " movzx eax, byte ptr [r11+%r-(%d)+(I$%s-%s)]",
+                            AddLineQueueX( " movzx eax, byte ptr [r11+%r-(%d)+(%si-%s)]",
                                 ebx, rcx, table_addr, base_addr )
                         .else
-                            AddLineQueueX( " movzx eax, word ptr [r11+%r*2-(%d*2)+(I$%s-%s)]",
+                            AddLineQueueX( " movzx eax, word ptr [r11+%r*2-(%d*2)+(%si-%s)]",
                                 ebx, rcx, table_addr, base_addr )
                         .endif
                         xor ecx,ecx
@@ -1059,7 +1056,7 @@ endif
                 mov ecx,T_WORD
             .endif
             .new index_type:int_t = ecx
-            AddLineQueueX( "I$%s label %r", table_addr, ecx )
+            AddLineQueueX( "%si label %r", table_addr, ecx )
             .for ( ebx = 0: ebx < icount: ebx++ )
                 ;
                 ; loop from min value
@@ -1201,7 +1198,7 @@ ifndef ASMC64
         .endif
     .elseif cl == USE32
         .if ( [rsi].SwitchTData )
-            AddLineQueueX( " jmp [%r*4+T$%s-(MIN%s*4)]", ebx, rdi, rdi )
+            AddLineQueueX( " jmp [%r*4+%st-(MIN%s*4)]", ebx, rdi, rdi )
         .else
             AddLineQueueX( " jmp [%r*4+%s-(MIN%s*4)]", ebx, rdi, rdi )
         .endif

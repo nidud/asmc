@@ -7,6 +7,7 @@ ifndef _DATA_
 define _DATA_
 
 data_dir proto __ccall :int_t, :token_t, :asym_t
+InitStructuredVar proto __ccall :int_t, :token_t, :asym_t, :expr_t, :asym_t
 
 endif
 

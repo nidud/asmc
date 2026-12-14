@@ -23,6 +23,7 @@ include operator.inc
 include unaryop.inc
 include extern.inc
 include indirect.inc
+include data.inc
 
 define LS_SHORT 0xFF01
 define LS_FAR16 0xFF05
@@ -961,51 +962,54 @@ GetTypeSize proc fastcall mem_type:byte, ofssize:int_t
 ; true:
 ;  - if first operand: {vex}, {evex}, ..
 ;  - if {modifier}: {k1}{z}, {sae}, ..
-;  - if default record {}
-; false:
-;  - if used in INVOKE: foo({ 1.0, 2.0 })
-;  - if used as vector: ADDPD xmm0,{ 1.0, 2.0 }
+;  - if default record value {}
 ;
-SetEvexOpt proc fastcall tok:token_t, tokenarray:token_t
-    .switch
-    .case ( [rdx].asm_tok.tokval == T_INVOKE )
+StringIsEvexModifier proc fastcall tok:token_t, tokenarray:token_t
+    .if ( rcx == rdx )
+        mov [rcx].asm_tok.Modifier,1
+       .return( true )
+    .endif
+    .if ( [rdx].asm_tok.token == T_STRING )
+        add rdx,asm_tok
+    .endif
+    .if ( [rdx].asm_tok.tokval == T_INVOKE || [rdx].asm_tok.token != T_INSTRUCTION )
         .return( false )
-    .case ( rcx > rdx && [rdx].asm_tok.token == T_INSTRUCTION &&
-            [rcx-asm_tok*2].asm_tok.token == T_REG && [rcx-asm_tok].asm_tok.token == T_COMMA )
-        .if ( GetValueSp( [rcx-asm_tok*2].asm_tok.tokval ) & OP_XMM or OP_YMM or OP_ZMM )
-            .for ( rdx = [rcx].asm_tok.string_ptr :: )
+    .endif
+    .for ( rdx = [rcx].asm_tok.string_ptr :: )
+        mov eax,[rdx]
+        .if ( al )
+            .switch al
+            .case 9
+            .case ' '
+                inc rdx
                 mov eax,[rdx]
-                .switch al
-                .case 9
-                .case ' '
-                    inc rdx
-                    mov eax,[rdx]
-                   .gotosw
-                .case 'k' ; {k1}
-                    .endc .if ah < '1'
-                    .endc .if ah > '7'
-                    .endc .if eax & 0xFF0000
-                    .break
-                .case '1' ; {1to2..n}
-                    .endc .if ( ah != 't' )
-                    .break
-                .case 'z' ; {z}
-                    .break .if ( ah == 0 )
-                    .endc
-                .case 'r' ; {rn-sae} {ru-sae} {rd-sae} {rz-sae}
-                    .endc .if byte ptr [rdx+2] != '-'
-                    .endc .if byte ptr [rdx+3] != 's'
-                    .break
-                .case 's' ; {sae}
-                    .endc .if eax != 'eas'
-                    .break
-                .endsw
-                .return( false )
-            .endf
+               .gotosw
+            .case 'k' ; {k1}
+                .break .if ah < '1'
+                .break .if ah > '7'
+                .break .if eax & 0xFF0000
+                .endc
+            .case '1' ; {1to2..n}
+                .break .if ( ah != 't' )
+                .endc
+            .case 'z' ; {z}
+                .endc .if ( ah == 0 )
+                .break
+            .case 'r' ; {rn-sae} {ru-sae} {rd-sae} {rz-sae}
+                .break .if byte ptr [rdx+2] != '-'
+                .break .if byte ptr [rdx+3] != 's'
+                .endc
+            .case 's' ; {sae}
+                .break .if eax != 'eas'
+                .endc
+            .default
+                .break
+            .endsw
         .endif
-    .endsw
-    mov [rcx].asm_tok.Modifier,1
-    ret
+        mov [rcx].asm_tok.Modifier,1
+       .return( true )
+    .endf
+    .return( false )
     endp
 
 
@@ -1061,7 +1065,7 @@ get_operand proc __ccall uses rsi rdi rbx opnd:expr_t, idx:ptr int_t, tokenarray
                 fnasmerr( 2046 )
             .elseif [rbx].string_delim == '{'
                 mov [rdi].kind,EXPR_EMPTY
-                .ifd ( SetEvexOpt(rbx, tokenarray ) == 0 )
+                .ifd ( StringIsEvexModifier(rbx, tokenarray ) == 0 )
                     mov [rdi].kind,EXPR_CONST
                     mov [rdi].quoted_string,rbx
                 .endif
@@ -1351,13 +1355,23 @@ method_ptr:
         .case SYM_TYPE
             mov rcx,[rax].asym.structinfo
             .if ( [rax].asym.typekind != TYPE_TYPEDEF && [rcx].struct_info.isOpen )
-
                 mov [rdi].kind,EXPR_ERROR
                .endc
             .endif
             .for ( : [rax].asym.type : rax = [rax].asym.type )
                 .break .if rax == [rax].asym.type
             .endf
+            ;
+            ; default value {} is handled in ParseRecord()
+            ;
+            xor edx,edx
+            mov rcx,[rcx].struct_info.head
+            .if ( rcx && [rcx].asym.mem_type == MT_TYPE && [rcx].asym.next == NULL )
+                mov rcx,[rcx].asym.type
+                .if ( rcx && [rcx].asym.state == SYM_TYPE && [rcx].asym.typekind == TYPE_RECORD )
+                    inc edx
+                .endif
+            .endif
 
             mov cl,[rax].asym.mem_type
             mov [rdi].kind,EXPR_CONST
@@ -1366,9 +1380,21 @@ method_ptr:
             mov [rdi].type,rax
             and ecx,MT_SPECIAL_MASK
 
-            .if ( [rax].asym.typekind == TYPE_RECORD )
-
-                SetRecordMask(rax, rdi)
+            .if ( [rax].asym.typekind == TYPE_RECORD || edx )
+                ;
+                ; v2.20: a record type may be followed by an initializer string!
+                ;
+                .if ( [rbx+asm_tok].token == T_STRING )
+                    inc i
+                    .ifd ( InitStructuredVar( i, tokenarray, rax, rdi, NULL ) == ERROR )
+                        mov [rdi].kind,EXPR_ERROR
+                    .else
+                        mov rcx,idx
+                        inc dword ptr [rcx] ; the literal has been consumed
+                    .endif
+                .else
+                    SetRecordMask(rax, rdi)
+                .endif
 
             .elseif ( ecx == MT_ADDRESS )
 
@@ -3295,23 +3321,23 @@ evaluate proc __ccall uses rsi rdi rbx opnd1:expr_t, i:ptr int_t,
                 ; v2.26 - added for {k1}{z}..
 
                 .if ( dl == T_STRING && [rsi].string_delim == '{' )
-                    SetEvexOpt( rsi, tokenarray )
-                    mov rdx,i
-                    inc dword ptr [rdx]
-                    add rbx,asm_tok
-                   .continue
-                .else
-                    mov rc,ERROR
-                    .if !( [rdi].is_opattr )
-                        sub rsi,tokenarray
-                        mov ecx,asm_tok
-                        xor edx,edx
-                        mov eax,esi
-                        div ecx
-                        OperErr( eax, tokenarray )
+                    .ifd StringIsEvexModifier( rsi, tokenarray )
+                        mov rdx,i
+                        inc dword ptr [rdx]
+                        add rbx,asm_tok
+                       .continue
                     .endif
-                    .break
                 .endif
+                mov rc,ERROR
+                .if !( [rdi].is_opattr )
+                    sub rsi,tokenarray
+                    mov ecx,asm_tok
+                    xor edx,edx
+                    mov eax,esi
+                    div ecx
+                    OperErr( eax, tokenarray )
+                .endif
+                .break
             .endif
         .endif
         mov rdx,i
@@ -3367,18 +3393,21 @@ evaluate proc __ccall uses rsi rdi rbx opnd1:expr_t, i:ptr int_t,
                 mov [rbx].specval,1
             .elseif ( !( eax >= T_OP_BRACKET || eax == T_UNARY_OPERATOR ||
                         eax == T_BINARY_OPERATOR ) || eax == T_UNARY_OPERATOR )
+
                 ; v2.26 - added for {k1}{z}..
+
                 .if ( eax == T_STRING && [rbx].string_delim == '{' )
-                    SetEvexOpt( rbx, tokenarray )
-                    mov rdx,i
-                    inc dword ptr [rdx]
-                    add rbx,asm_tok
-                .else
-                    mov rc,ERROR
-                    .if !( [rdi].is_opattr )
-                        mov rcx,i
-                        OperErr( [rcx], tokenarray )
+                    .ifd StringIsEvexModifier( rbx, tokenarray )
+                        mov rdx,i
+                        inc dword ptr [rdx]
+                        add rbx,asm_tok
+                       .break
                     .endif
+                .endif
+                mov rc,ERROR
+                .if !( [rdi].is_opattr )
+                    mov rcx,i
+                    OperErr( [rcx], tokenarray )
                 .endif
                 .break
             .endif

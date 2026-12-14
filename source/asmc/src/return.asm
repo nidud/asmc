@@ -175,7 +175,11 @@ AssignReturnValue proc __ccall private uses rsi rdi rbx i:ptr int_t, tokenarray:
         .elseif ( opnd.kind == EXPR_CONST )
             mov rdx,opnd.quoted_string
             .if ( rdx && [rdx].asm_tok.token == T_STRING )
-                AddLineQueueX( " lea %r, @CStr(%s)", reg, [rdx].asm_tok.string_ptr )
+                .if ( [rdx].asm_tok.string_delim == '{' )
+                    AddLineQueueX( " %r %r,%s", T_MOVAPS, T_XMM0, rdi )
+                .else
+                    AddLineQueueX( " lea %r, @CStr(%s)", reg, [rdx].asm_tok.string_ptr )
+                .endif
                 dec esi
             .else
                 mov eax,opnd.value
@@ -296,9 +300,6 @@ AssignReturnValue proc __ccall private uses rsi rdi rbx i:ptr int_t, tokenarray:
                 mov op,T_MOVAPS
                .endc
             .endsw
-        .elseif ( opnd.kind == EXPR_EMPTY && byte ptr [rdi] == '{' )
-            AddLineQueueX( "movaps xmm0,%s", rdi )
-            xor esi,esi
         .endif
         .if ( esi )
             AddLineQueueX( "%r %r,%s", op, reg, rdi )

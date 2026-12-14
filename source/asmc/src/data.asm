@@ -207,8 +207,8 @@ InitializeArray proc __ccall uses rsi rdi rbx f:asym_t, pi:ptr int_t, tokenarray
 ; Since this function may be reentered, it's necessary to save/restore
 ; global variable TokenCount.
 
-InitStructuredVar proc __ccall uses rsi rdi rbx index:int_t, tokenarray:token_t,
-        symtype:asym_t, embedded:asym_t
+InitStructuredVar proc __ccall public uses rsi rdi rbx index:int_t, tokenarray:token_t,
+        symtype:asym_t, pOpndx:expr_t, embedded:asym_t
 
    .new nextofs:int_32
    .new i:int_t
@@ -271,6 +271,7 @@ endif
         ; is it a RECORD field?
 
         .if ( [rdi].mem_type == MT_BITS )
+
             .if ( [rbx].token == T_COMMA || [rbx].token == T_FINAL )
                 .if ( [rdi].ivalue && [rdi].ivalue != ':' )
                     mov j,TokenCount
@@ -280,14 +281,20 @@ endif
                     mov is_record_set,TRUE
                 .else
                     mov opndx.value,0
+                    mov opndx.hvalue,0
                     mov opndx.kind,EXPR_CONST
-                    mov opndx.quoted_string,NULL
+                    ;mov opndx.quoted_string,NULL
                 .endif
             .else
-                EvalOperand( &i, tokenarray, TokenCount, &opndx, 0 )
+                .ifd ( EvalOperand( &i, tokenarray, TokenCount, &opndx, 0 ) == ERROR )
+                    .break
+                .endif
                 mov is_record_set,TRUE
             .endif
-            .if ( opndx.kind != EXPR_CONST || opndx.quoted_string != NULL )
+            ;
+            ; v2.20: accept string literals as record field value
+            ;
+            .if ( opndx.kind != EXPR_CONST )
                 asmerr( 2026 )
             .endif
 
@@ -301,10 +308,8 @@ endif
                     asmerr( 2071 )
                 .endif
             .endif
-
             movzx ecx,[rdi].bitf_offs
             .if ( ecx < 64 )
-
                 mov eax,opndx.value
                 mov edx,opndx.hvalue
                 .if ( cl < 32 )
@@ -322,7 +327,7 @@ endif
 
         .elseif ( [rdi].ivalue == 0 )  ;; embedded struct?
 
-            InitStructuredVar( i, tokenarray, [rdi].type, rdi )
+            InitStructuredVar( i, tokenarray, [rdi].type, pOpndx, rdi )
             .if ( [rbx].token == T_STRING )
                 inc i
             .endif
@@ -436,17 +441,29 @@ endif
         .endif
     .endf
     .if ( [rsi].asym.typekind == TYPE_RECORD )
-        mov al,[rsi].asym.mem_type
-        mov ecx,4
-        .switch pascal al
-        .case MT_BYTE : mov ecx,1
-        .case MT_WORD : mov ecx,2
-        .case MT_QWORD: mov ecx,8
-        .endsw
-        .if ( is_record_set )
-            OutputDataBytes( &dwRecInit, ecx )
+
+        ; v2.20: for records, always use pOpndx to return the value;
+        ; previously, OutputDataBytes/SetCurrOffset was called here!
+
+        ; v2.41.07: this needs to be handle here (Embedded C-Record)
+
+        mov rcx,pOpndx
+        .if ( rcx )
+            mov [rcx].expr.scale,is_record_set ; tell the caller if initialized data exists
+            mov [rcx].expr.llvalue,dwRecInit
         .else
-            SetCurrOffset( CurrSeg, ecx, TRUE, TRUE )
+            mov al,[rsi].asym.mem_type
+            mov ecx,4
+            .switch pascal al
+            .case MT_BYTE : mov ecx,1
+            .case MT_WORD : mov ecx,2
+            .case MT_QWORD: mov ecx,8
+            .endsw
+            .if ( is_record_set )
+                OutputDataBytes( &dwRecInit, ecx )
+            .else
+                SetCurrOffset( CurrSeg, ecx, TRUE, TRUE )
+            .endif
         .endif
     .endif
     .if ( [rbx].token != T_FINAL )
@@ -589,7 +606,7 @@ next_item:
                 .endw
                 mov type_sym,rsi
                 .if ( inside_struct == FALSE )
-                    .ifd ( InitStructuredVar( i, tokenarray, rsi, NULL ) == ERROR )
+                    .ifd ( InitStructuredVar( i, tokenarray, rsi, NULL, NULL ) == ERROR )
                         .return
                     .endif
                 .else

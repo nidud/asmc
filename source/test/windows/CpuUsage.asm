@@ -526,11 +526,13 @@ OnPaint proc uses rsi rdi rbx hdc:HDC
     mov rsi,g_query
     mov rsi,[rsi].Query.vciCounters
 
-    assume rsi:ptr CounterInfo
-    assume rdi:ptr Log
+    assume rsi:ptr CounterInfo, rdi:ptr Log
+    .new prevTime:double
+    .new prevValue:double
     .for ( : rsi : rsi = [rsi].next )
-        .new prevTime:double = -1.0
-        .new prevValue:double = -1.0
+        movsd xmm0,-1.0
+        movsd prevTime,xmm0
+        movsd prevValue,xmm0
         .for ( rdi = [rsi].logs : rdi : rdi = [rdi].next )
             cvtsd2ss xmm2,prevTime
             cvtsd2ss xmm3,prevValue

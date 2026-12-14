@@ -3321,7 +3321,11 @@ evaluate proc __ccall uses rsi rdi rbx opnd1:expr_t, i:ptr int_t,
                 ; v2.26 - added for {k1}{z}..
 
                 .if ( dl == T_STRING && [rsi].string_delim == '{' )
-                    .ifd StringIsEvexModifier( rsi, tokenarray )
+                    mov eax,MODULE.ResourceParsing
+                    .if ( eax == 0 )
+                        StringIsEvexModifier( rsi, tokenarray )
+                    .endif
+                    .if ( eax )
                         mov rdx,i
                         inc dword ptr [rdx]
                         add rbx,asm_tok

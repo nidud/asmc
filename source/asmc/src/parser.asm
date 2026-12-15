@@ -3407,8 +3407,10 @@ endif
         ; Since Masm v8, the check is more restrictive, -255 - -129
         ; is no longer accepted.
 
-        .if ( op1_size == 1 && op2 == OP_I16 &&
-             [rsi].opnd[OPNI2].data32l <= UCHAR_MAX && [rsi].opnd[OPNI2].data32l >= -255 )
+        ; Masm v14 accept NOT xx here --> FFFFFFxx
+
+        .if ( op1_size == 1 && op2 == OP_I16 && [rsi].opnd[OPNI2].data32l <= UCHAR_MAX &&
+               ( [rsi].opnd[OPNI2].data32l >= -255 || [rdi+expr].const_unary ) )
 
             .return rc ; OK cause no sign extension
         .endif

@@ -1107,7 +1107,6 @@ AssembleModule proc __ccall uses rsi rdi rbx source:string_t
 
     xor eax,eax
     mov MacroLocals,eax
-    mov MODULE.StrStack,rax ; reset string label counter
     lea rdi,ModuleInfo
     mov ecx,sizeof(ModuleInfo)
     rep stosb

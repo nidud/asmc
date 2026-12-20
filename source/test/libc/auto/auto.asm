@@ -1,7 +1,3 @@
-; AUTO.ASM--
-;
-; Copyright (c) The Asmc Contributors. All rights reserved.
-; Consult your license regarding permissions and restrictions.
 ;
 ; Asmc detect use of floats and main(params) with option -MT
 ;

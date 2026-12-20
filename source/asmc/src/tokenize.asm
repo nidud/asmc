@@ -1417,7 +1417,12 @@ Tokenize proc __ccall uses rsi rdi rbx line:string_t, start:uint_t, tokenarray:t
             .if ( B[rsi] == 0 )
                 .if ( p.index > 1 && ( [rbx-asm_tok].token == T_COMMA || p.brachets ) &&
                       ( Parse_Pass == PASS_1 || !UseSavedState ) && !start )
-                    .if ( IsMultiLine( p.tokenarray ) || p.brachets )
+
+                    movzx eax,p.brachets
+                    .if ( eax == 0 )
+                        IsMultiLine( p.tokenarray )
+                    .endif
+                    .if ( eax )
                         mov edi,tstrlen( p.output )
                         add edi,size_t
                         and edi,-size_t
@@ -1425,7 +1430,23 @@ Tokenize proc __ccall uses rsi rdi rbx line:string_t, start:uint_t, tokenarray:t
                         .if ( GetTextLine( rdi ) )
                             mov rdi,ltokstart( rdi )
                             .if ( ecx )
+                            if 1 ; v2.41.10: concat text lines
+                                .if ( ecx == '"' && [rbx-asm_tok].token == T_STRING &&
+                                    [rbx-asm_tok].string_delim == cl )
+                                    dec p.index
+                                    mov rcx,[rbx-asm_tok].tokpos
+                                    mov p.input,rcx
+                                    tstrcpy( rcx, [rbx-asm_tok].string_ptr )
+                                    mov ecx,[rbx-asm_tok].stringlen
+                                    inc rdi
+                                    lea rcx,[rax+rcx+1]
+                                    tstrcpy( rcx, rdi )
+                                .else
+                                    tstrcpy( p.input, rdi )
+                                .endif
+                            else
                                 tstrcpy( p.input, rdi )
+                            endif
                                 tstrlen( p.start )
                                 mov ecx,MaxLineLength
                                 sub ecx,32

@@ -233,11 +233,8 @@ RunMacro proc __ccall uses rsi rdi rbx mac:asym_t, idx:int_t, tokenarray:token_t
     ; v2.08: if macro is purged, return "void"
 
     .if ( [rsi].purged )
-
         .if ( bracket_level > 0 )
-
             .for ( : bracket_level && [rbx].token != T_FINAL: idx++, rbx += asm_tok )
-
                 .if [rbx].token == T_OP_BRACKET
                     inc bracket_level
                 .elseif [rbx].token == T_CL_BRACKET
@@ -251,25 +248,22 @@ RunMacro proc __ccall uses rsi rdi rbx mac:asym_t, idx:int_t, tokenarray:token_t
     .endif
 
     .if ( [rdi].parmcnt )
-
-        movzx   eax,[rdi].parmcnt
-        mov     ecx,MaxLineLength
-        mov     edx,ecx
-        add     ecx,ecx
-        lea     ecx,[rcx+rax*size_t]
-
+        movzx eax,[rdi].parmcnt
+        mov ecx,MaxLineLength
+        mov edx,ecx
+        add ecx,ecx
+        lea ecx,[rcx+rax*size_t]
         .if ( edx == MAX_LINE_LEN )
             alloca( ecx )
         .else
             mov mem_alloc,1
             MemAlloc( ecx )
         .endif
-
-        mov     mi.parm_array,rax
-        movzx   ecx,[rdi].parmcnt
-        lea     rax,[rax+rcx*size_t]
-        mov     parmstrings,rax ; init the macro arguments pointer
-        mov     currparm,rax
+        mov mi.parm_array,rax
+        movzx ecx,[rdi].parmcnt
+        lea rax,[rax+rcx*size_t]
+        mov parmstrings,rax ; init the macro arguments pointer
+        mov currparm,rax
     .endif
 
     ; now get all the parameters from the original src line.
@@ -279,11 +273,8 @@ RunMacro proc __ccall uses rsi rdi rbx mac:asym_t, idx:int_t, tokenarray:token_t
 
     mov rbx,tokenarray
     mov parmidx,0
-
     .if ( [rsi].IsLabel )
-
         .if ( mflags & MF_LABEL )
-
             mov i,tstrlen( [rbx].string_ptr )
             mov ecx,parmidx
             mov rdx,mi.parm_array
@@ -322,15 +313,13 @@ RunMacro proc __ccall uses rsi rdi rbx mac:asym_t, idx:int_t, tokenarray:token_t
         mov rsi,mac
         mov rdi,info
         movzx ecx,[rdi].parmcnt
-        .break .if parmidx >= ecx
-
+        .break .if ( parmidx >= ecx )
         imul ebx,idx,asm_tok
         add  rbx,tokenarray
         .if [rbx].token == T_COMMA && skipcomma
             inc idx
             add rbx,asm_tok
         .endif
-
         mov skipcomma,1
         dec ecx
 
@@ -343,30 +332,22 @@ RunMacro proc __ccall uses rsi rdi rbx mac:asym_t, idx:int_t, tokenarray:token_t
             imul eax,parmidx,mparm_list
             mov rcx,[rdi].parmlist
             add rcx,rax
-
             .if ( [rcx].mparm_list.required )
-
                 mov idx,asmerr( 2125 )
                 jmp toend
             .endif
-
             .if ( varargcnt == 0 )
-
                 imul edx,parmidx,ptr_t
                 add rdx,mi.parm_array
                 mov [rdx],[rcx].mparm_list.deflt
             .endif
         .else
-
             mov inside_literal,0
             mov inside_angle_brackets,0
             mov old_tokencount,TokenCount
-
             mov rdx,currparm
             mov byte ptr [rdx],0
-
             .for ( p = rdx : : idx++ )
-
                 imul ebx,idx,asm_tok
                 add  rbx,tokenarray
                 .break .if ( [rbx].token == T_FINAL || [rbx].token == T_COMMA ) && !inside_literal
@@ -374,11 +355,9 @@ RunMacro proc __ccall uses rsi rdi rbx mac:asym_t, idx:int_t, tokenarray:token_t
                 ; if were're inside a literal, go up one level and continue scanning the argument
 
                 .if [rbx].token == T_FINAL
-
                     mov  idx,[rbx].lastidx ;; restore token index
                     imul ebx,eax,asm_tok
                     add  rbx,tokenarray
-
                     dec inside_literal
                     .if [rbx].string_delim == '<'
                         mov inside_angle_brackets,0
@@ -407,11 +386,9 @@ RunMacro proc __ccall uses rsi rdi rbx mac:asym_t, idx:int_t, tokenarray:token_t
                     mov cnt_opnum,1
                     .if [rbx].token == T_ID
                         mov sym,SymFindID( rbx )
-
                         .if ( rax && [rax].asym.isdefined && ( [rax].asym.state == SYM_TMACRO ||
                                 ( [rax].asym.state == SYM_MACRO && [rax].asym.isfunc &&
                                   [rbx+asm_tok].token == T_OP_BRACKET ) ) )
-
                             mov cnt_opnum,0
                         .endif
                     .endif
@@ -424,9 +401,7 @@ RunMacro proc __ccall uses rsi rdi rbx mac:asym_t, idx:int_t, tokenarray:token_t
 
                         mov rcx,[rbx].string_ptr
                         .if ( isdotlabel( [rcx], MODULE.dotname ) )
-
                             .if ( [rbx+asm_tok].token == T_OP_BRACKET )
-
                                 add i,2
                                 add rbx,asm_tok*2
                                 .for ( ecx = 1: ecx && [rbx].token != T_FINAL: i++, rbx += asm_tok )
@@ -462,18 +437,15 @@ RunMacro proc __ccall uses rsi rdi rbx mac:asym_t, idx:int_t, tokenarray:token_t
                             inc cnt_opnum ; anything else will trigger numeric evaluation
                         .endif
                     .endf
-
-                    .if i == idx ; no items except %?
-
+                    .if ( i == idx ) ; no items except %?
                         dec idx
                        .continue
                     .endif
-
-                    mov   rcx,[rbx].tokpos
-                    imul  ebx,idx,asm_tok
-                    add   rbx,tokenarray
-                    mov   rsi,[rbx].tokpos
-                    sub   rcx,rsi
+                    mov rcx,[rbx].tokpos
+                    imul ebx,idx,asm_tok
+                    add rbx,tokenarray
+                    mov rsi,[rbx].tokpos
+                    sub rcx,rsi
                     .while islspace( [rsi+rcx-1] )
                         dec ecx
                     .endw
@@ -481,9 +453,7 @@ RunMacro proc __ccall uses rsi rdi rbx mac:asym_t, idx:int_t, tokenarray:token_t
                     mov rdi,p
                     rep movsb
                     mov byte ptr [rdi],0
-
                     .ifd ExpandText( p, tokenarray, FALSE ) == ERROR
-
                         mov idx,eax
                         mov rax,savedStringBuffer
                         add rax,StringBuffer
@@ -506,7 +476,7 @@ RunMacro proc __ccall uses rsi rdi rbx mac:asym_t, idx:int_t, tokenarray:token_t
                         ; the % operator won't accept forward references.
                         ; v2.09: flag EXPF_NOUNDEF set.
 
-                        .ifd EvalOperand( &i, tokenarray, max, &opndx, EXPF_NOUNDEF ) == ERROR
+                        .ifd ( EvalOperand( &i, tokenarray, max, &opndx, EXPF_NOUNDEF ) == ERROR )
                             mov opndx.value,0
                             mov opndx.hvalue,0
                         .elseif ( opndx.kind != EXPR_CONST &&
@@ -518,26 +488,21 @@ RunMacro proc __ccall uses rsi rdi rbx mac:asym_t, idx:int_t, tokenarray:token_t
 
                         ; v2.08: accept constant and copy any stuff that's following
 
-                        .if opndx.kind == EXPR_CONST
-
+                        .if ( opndx.kind == EXPR_CONST )
                             xor eax,eax
                             cmp opndx.hvalue,0
                             setl al
                             myltoa( opndx.llvalue, StringBufferEnd, MODULE.radix, eax, FALSE )
-
                         .elseif ( opndx.kind == EXPR_FLOAT && opndx.mem_type == MT_REAL16 )
-
                             .if ( ( opndx.value == 16 && opndx.h64_h == 0 ) )
                                 tstrcpy( StringBufferEnd, "16" )
                             .elseif ( MODULE.floatformat == 'x' )
                                 tsprintf( StringBufferEnd, "%16lx%16lx", opndx.hlvalue, opndx.llvalue )
                             .else
-
                                 mov cvt.expchar,'e'
                                 mov cvt.expwidth,3
                                 mov cvt.ndigits,MODULE.floatdigits
                                 mov cvt.bufsize,MaxLineLength
-
                                 .if ( MODULE.floatformat == 'e' )
                                     mov cvt.scale,1
                                     mov cvt.flags,_ST_E
@@ -576,9 +541,7 @@ RunMacro proc __ccall uses rsi rdi rbx mac:asym_t, idx:int_t, tokenarray:token_t
 
                 imul ebx,idx,asm_tok
                 add  rbx,tokenarray
-
                 .if ( [rbx].token == T_STRING && [rbx].string_delim == '{' )
-
                     mov rcx,[rbx].string_ptr
                     mov ebx,idx
                     mov rax,p ; copy the '{'
@@ -658,35 +621,27 @@ RunMacro proc __ccall uses rsi rdi rbx mac:asym_t, idx:int_t, tokenarray:token_t
                     ; text macros are expanded only selectively
 
                     .if ( [rbx].token == T_ID )
-
                         .if SymFindID( rbx )
-
                             mov sym,rax
                             .if ( [rax].asym.state == SYM_MACRO &&
                                   [rax].asym.isdefined &&
                                   [rax].asym.isfunc &&
                                   [rbx+asm_tok].token == T_OP_BRACKET )
-
                                 inc idx
                                 mov idx,RunMacro( sym, idx, tokenarray, p, 0, &is_exitm2 )
-
                                 .if idx < 0
-
                                     mov rax,savedStringBuffer
                                     add rax,StringBuffer
                                     mov StringBufferEnd,rax
                                     jmp toend
                                 .endif
-
                                 add p,tstrlen(p)
 
                                 ; copy spaces behind macro function call
 
                                 imul ebx,idx,asm_tok
                                 add  rbx,tokenarray
-
                                 .if ( [rbx].token != T_FINAL && [rbx].token != T_COMMA )
-
                                     mov rsi,[rbx-asm_tok].tokpos
                                     inc rsi
                                     mov rcx,[rbx].tokpos
@@ -707,7 +662,6 @@ RunMacro proc __ccall uses rsi rdi rbx mac:asym_t, idx:int_t, tokenarray:token_t
                                 mov rdi,info
                                 mov rsi,mac
                                 .if ( [rsi].predefined && ( [rdi].autoexp & dx ) )
-
                                     tstrcpy( p, [rax].asym.string_ptr )
                                     ExpandTMacro( p, tokenarray, FALSE, 0 )
                                     add p,tstrlen( p )
@@ -715,7 +669,6 @@ RunMacro proc __ccall uses rsi rdi rbx mac:asym_t, idx:int_t, tokenarray:token_t
                                     ; copy spaces behind text macro
 
                                     .if ( [rbx+asm_tok].token != T_FINAL && [rbx+asm_tok].token != T_COMMA )
-
                                         mov rdx,sym
                                         mov esi,[rdx].asym.name_size
                                         add rsi,[rbx].tokpos
@@ -738,7 +691,6 @@ RunMacro proc __ccall uses rsi rdi rbx mac:asym_t, idx:int_t, tokenarray:token_t
                 sub rcx,[rbx].tokpos
                 .if ( !inside_literal &&
                       ( [rbx+asm_tok].token == T_COMMA || [rbx+asm_tok].token == parm_end_delim ) )
-
                     mov rdx,[rbx].tokpos
                     .while islspace( [rdx+rcx-1] )
                         dec rcx
@@ -750,7 +702,6 @@ RunMacro proc __ccall uses rsi rdi rbx mac:asym_t, idx:int_t, tokenarray:token_t
                 mov rdi,p
                 mov rsi,[rbx].tokpos
                 .if ( [rbx].token == T_STRING && [rbx].string_delim == 0 )
-
                     add rcx,rsi
                     .for ( : rsi < rcx : )
                         .if ( byte ptr [rsi] == '!' )
@@ -773,7 +724,6 @@ RunMacro proc __ccall uses rsi rdi rbx mac:asym_t, idx:int_t, tokenarray:token_t
             mov rax,savedStringBuffer
             add rax,StringBuffer
             mov StringBufferEnd,rax
-
             mov rdi,info
             mov rsi,mac
 
@@ -782,19 +732,14 @@ RunMacro proc __ccall uses rsi rdi rbx mac:asym_t, idx:int_t, tokenarray:token_t
             movzx eax,[rdi].parmcnt
             dec eax
             mov rdx,currparm
-
             .if ( [rsi].mac_vararg && parmidx == eax )
-
                 .if ( varargcnt == 0 )
-
                     mov rax,mi.parm_array
                     mov ecx,parmidx
                     mov [rax+rcx*size_t],rdx
                 .endif
-
                 mov rax,p
                 .if ( [rsi].predefined )
-
                     sub rax,currparm
                     GetAlignedPointer( currparm, eax )
                 .endif
@@ -803,11 +748,9 @@ RunMacro proc __ccall uses rsi rdi rbx mac:asym_t, idx:int_t, tokenarray:token_t
                 ; v2.08: Masm swallows the last trailing comma
 
                 .if ( [rbx].token == T_COMMA )
-
                     inc idx
                     add rbx,asm_tok
                     mov rdx,rax
-
                     .if ( !( [rsi].isfunc ) || [rbx].token != parm_end_delim )
                         dec parmidx
                         .if ( !( [rsi].predefined ) )
@@ -820,9 +763,7 @@ RunMacro proc __ccall uses rsi rdi rbx mac:asym_t, idx:int_t, tokenarray:token_t
                     mov skipcomma,0
                 .endif
                 inc varargcnt
-
             .elseif byte ptr [rdx]
-
                 mov rax,rdx
                 mov rcx,mi.parm_array
                 mov edx,parmidx
@@ -842,30 +783,21 @@ RunMacro proc __ccall uses rsi rdi rbx mac:asym_t, idx:int_t, tokenarray:token_t
     ; for macro functions, check for the terminating ')'
 
     .if ( bracket_level >= 0 )
-
         .if ( [rbx].token != T_CL_BRACKET )
-
             .for ( i = idx: idx < TokenCount && [rbx].token != T_CL_BRACKET: idx++, rbx += asm_tok )
             .endf
-
             .if ( idx == TokenCount )
-
                 mov idx,asmerr( 2157 )
                 jmp toend
-
             .else
-
                 ; v2.09: changed to a warning only (Masm-compatible)
-
                 imul eax,i,asm_tok
                 add rax,tokenarray
                 asmerr( 4006, [rsi].name, [rax].asm_tok.tokpos )
             .endif
         .endif
-
         inc idx
         add rbx,asm_tok
-
     .elseif ( [rbx].token != T_FINAL )
 
         ; v2.05: changed to a warning. That's what Masm does
@@ -882,7 +814,6 @@ RunMacro proc __ccall uses rsi rdi rbx mac:asym_t, idx:int_t, tokenarray:token_t
     assume rsi:asym_t
 
     .if ( [rsi].predefined && [rsi].func_ptr )
-
         mov mi.parmcnt,varargcnt
         [rsi].func_ptr( &mi, _out, tokenarray )
         mov rax,is_exitm
@@ -900,9 +831,7 @@ RunMacro proc __ccall uses rsi rdi rbx mac:asym_t, idx:int_t, tokenarray:token_t
     mov mi.startline,[rdi].lines
     mov mi.currline,NULL
     mov mi.parmcnt,[rdi].parmcnt
-
     .if mi.startline
-
         mov rax,[rsi].name
         .if ( !( [rsi].isfunc ) && byte ptr [rax] )
             LstWriteSrcLine()
@@ -927,9 +856,7 @@ RunMacro proc __ccall uses rsi rdi rbx mac:asym_t, idx:int_t, tokenarray:token_t
         ; and PreprocessLine().
 
         .while ( GetTextLine( CurrSource ) )
-
             .continue .if ( PreprocessLine( tokenarray ) == 0 )
-
             mov rbx,tokenarray
 
             ; skip macro label lines
@@ -947,13 +874,10 @@ RunMacro proc __ccall uses rsi rdi rbx mac:asym_t, idx:int_t, tokenarray:token_t
             .endif
 
             .if ( [rbx].token == T_DIRECTIVE )
-
                 .if ( [rbx].tokval == T_EXITM || [rbx].tokval == T_RETM )
-
                     .if ( MODULE.list && MODULE.list_macro == LM_LISTMACROALL )
                         LstWriteSrcLine()
                     .endif
-
                     .if ( [rbx+asm_tok].token != T_FINAL )
 
                         ; v2.05: display error if there's more than 1 argument or
@@ -978,19 +902,14 @@ RunMacro proc __ccall uses rsi rdi rbx mac:asym_t, idx:int_t, tokenarray:token_t
                             mov rax,[rbx+asm_tok].tokpos
                             sub rax,CurrSource
                             mov al,[rdx].srcline.line[rax]
-
                             .if ( !_retm && [rbx].tokval == T_RETM )
-
                                 mov rax,_out
                                 mov byte ptr [rax],0
-
                             .elseif ( [rdx].srcline.ph_count || al != '<' )
-
                                 mov ecx,[rbx+asm_tok].stringlen
                                 inc ecx
                                 mov rsi,[rbx+asm_tok].string_ptr
                                 rep movsb
-
                             .else
 
                                 ; since the string_ptr member has the !-operator stripped, it
@@ -1015,63 +934,44 @@ RunMacro proc __ccall uses rsi rdi rbx mac:asym_t, idx:int_t, tokenarray:token_t
                     ; the "if"-nesting level is ok.
 
                     .if cntgoto
-
                         mov mi.currline,NULL
                         SetLineNumber( 0 )
                         SetIfNestLevel( oldifnesting )
                     .endif
-
                     SkipMacro( tokenarray )
                     mov rax,is_exitm
                     mov dword ptr [rax],TRUE
                    .break
-
                 .elseif ( [rbx].tokval == T_GOTO )
-
                     .if ( [rbx+asm_tok].token != T_FINAL )
-
                         mov len,tstrlen( [rbx+asm_tok].string_ptr )
 
                         ; search for the destination line
 
                         assume rdi:srcline_t
-
                         .for ( i = 1, rdi = mi.startline: rdi != NULL: rdi = [rdi].next, i++ )
-
                             lea rsi,[rdi].line
-
                             .if ( byte ptr [rsi] == ':' )
-
                                 .if ( [rdi].ph_count )
-
                                     fill_placeholders( StringBufferEnd, rsi, mi.parmcnt,
                                         mi.localstart, mi.parm_array )
                                     mov rsi,StringBufferEnd
                                 .endif
-
                                 inc rsi
                                 .while islspace( [rsi] )
                                     inc rsi
                                 .endw
-
                                 .ifd !tmemicmp( rsi, [rbx+asm_tok].string_ptr, len )
-
                                     mov ecx,len ; label found!
                                    .break .if !islabel( [rsi+rcx] )
                                 .endif
                             .endif
                         .endf
-
                         .if !rdi
-
                             ; v2.05: display error msg BEFORE SkipMacro()!
-
                             asmerr( 2147, [rbx+asm_tok].string_ptr )
-
                         .else
-
                             ; v2.10: rewritten, "if"-nesting-level handling added
-
                             mov mi.currline,rdi
                             SetLineNumber(i)
                             SetIfNestLevel( oldifnesting )
@@ -1085,23 +985,19 @@ RunMacro proc __ccall uses rsi rdi rbx mac:asym_t, idx:int_t, tokenarray:token_t
                    .break
                 .endif
             .endif
-
             ParseLine(tokenarray)
             .if ( Options.preprocessor_stdout == TRUE )
                 WritePreprocessedLine(CurrSource)
             .endif
-
             ; the macro might contain an END directive.
             ; v2.08: this doesn't mean the macro is to be cancelled.
             ; Masm continues to run it and the assembly is stopped
             ; when the top source level is reached again.
         .endw
-
         dec MacroLevel
         .if ( !( mflags & MF_NOSAVE ) )
             PopInputStatus(&oldstat)
         .endif
-
         ; don't use tokenarray from here on, it's invalid after PopInputStatus()
     .endif
 toend:
@@ -1172,7 +1068,6 @@ ExpandText proc __ccall uses rsi rdi rbx line:string_t, tokenarray:token_t, subs
     mov rax,StringBufferEnd
     sub rax,StringBuffer
     mov oldend,rax
-
     mov ecx,MaxLineLength
     mov strpos,rcx
     add ecx,ecx
@@ -1185,11 +1080,8 @@ ExpandText proc __ccall uses rsi rdi rbx line:string_t, tokenarray:token_t, subs
 
         mov eax,lvl
         mov rsi,sarray[rax*string_t]
-
         .while ( [rsi] )
-
             .if ( isdotlabel( [rsi], MODULE.dotname ) && ( substitute || !quoted_string ) )
-
                 mov p,rdi
                 .repeat
                     stosb
@@ -1197,16 +1089,13 @@ ExpandText proc __ccall uses rsi rdi rbx line:string_t, tokenarray:token_t, subs
                 .until !islabel( [rsi] )
                 mov [rdi],0
                 mov sym,SymFind( p )
-
                 .if ( rax && [rax].asym.isdefined )
                     .if ( [rax].asym.state == SYM_TMACRO )
-
                         ;
                         ; v2.08: no expansion inside quoted strings without &
                         ;
                         mov rdx,p
                         .continue .if ( quoted_string && [rdx-1] != '&' && [rsi] != '&' )
-
                         .if ( substitute )
                             .if ( [rdx-1] == '&' )
                                 dec rdx
@@ -1227,24 +1116,17 @@ ExpandText proc __ccall uses rsi rdi rbx line:string_t, tokenarray:token_t, subs
                         mov rax,sym
                         tstrlen( tstrcpy( rsi, [rax].asym.string_ptr ) )
                         mov strpos,GetAlignedPointer( rsi, eax )
-
                     .elseif ( [rax].asym.state == SYM_MACRO && [rax].asym.isfunc )
-
                         ; expand macro functions.
-
                         mov rcx,rsi
                         .while islspace( [rcx] )
                             inc rcx
                         .endw
-
                         ; no macro function invokation if the '(' is missing!
-
                         .if ( al == '(' )
-
                             mov i,TokenCount
                             inc i
                             mov TokenCount,Tokenize( rcx, i, tokenarray, TOK_RESCAN )
-
                             mov  edx,i
                             imul ecx,edx,asm_tok
                             add  rcx,TokenArray
@@ -1259,12 +1141,9 @@ ExpandText proc __ccall uses rsi rdi rbx line:string_t, tokenarray:token_t, subs
                                     .endif
                                 .endif
                             .endf
-
                             ; don't substitute inside quoted strings if there's no '&'
-
                             mov rdx,p
                             .if ( quoted_string && [rdx-1] != '&' && [rcx].asm_tok.token != '&' )
-
                                 mov TokenCount,oldcnt
                                .continue
                             .endif
@@ -1275,23 +1154,18 @@ ExpandText proc __ccall uses rsi rdi rbx line:string_t, tokenarray:token_t, subs
                             .elseif ( rdx > buffer && [rdx-1] == '%' )
                                 dec p
                             .endif
-
                             mov rc,RunMacro( sym, i, TokenArray, rdi, 0, &is_exitm )
                             mov ecx,oldcnt
                             mov TokenCount,ecx
                             mov rcx,oldend
                             add rcx,StringBuffer
                             mov StringBufferEnd,rcx
-
                             .if ( eax == -1 )
-
                                 MemFree(buffer)
                                .return(rc)
                             .endif
-
                             imul ebx,eax,asm_tok
                             add rbx,TokenArray
-
                             mov rsi,[rbx-asm_tok].tokpos
                             add rsi,tstrlen( [rbx-asm_tok].string_ptr )
                             .if ( substitute && [rsi] == '&' )
@@ -1301,7 +1175,6 @@ ExpandText proc __ccall uses rsi rdi rbx line:string_t, tokenarray:token_t, subs
                             inc lvl
                             mov sarray[rax*string_t],rsi
                             tstrlen( rdi )
-
                             mov rsi,rdi
                             mov rdi,strpos
                             lea rcx,[rax+1]
@@ -1314,9 +1187,7 @@ ExpandText proc __ccall uses rsi rdi rbx line:string_t, tokenarray:token_t, subs
                     .elseif [rax].asym.state == SYM_MACRO
                         mov macro_proc,TRUE
                     .endif
-
                     .if ( lvl == MAX_TEXTMACRO_NESTING )
-
                         asmerr( 2123 )
                        .break
                     .endif
@@ -1349,10 +1220,10 @@ ExpandText proc __ccall uses rsi rdi rbx line:string_t, tokenarray:token_t, subs
     MemFree(buffer)
     .if ( substitute )
         mov rbx,TokenArray
-        .if rc == STRING_EXPANDED
+        .if ( rc == STRING_EXPANDED )
             mov TokenCount,Tokenize( [rbx].tokpos, 0, rbx, TOK_RESCAN )
         .endif
-        .if rc == STRING_EXPANDED || macro_proc
+        .if ( rc == STRING_EXPANDED || macro_proc )
             .if DelayExpand(rbx)
                 mov rc,0
             .else
@@ -1385,9 +1256,7 @@ ExpandTMacro proc __ccall private uses rsi rdi rbx outbuf:string_t,
         .return( asmerr( 2123 ) )
     .endif
     .new buffer:string_t = alloc_line()
-
     .while ( expanded == TRUE )
-
         mov i,old_tokencount
         inc i
         mov TokenCount,Tokenize( outbuf, i, tokenarray, TOK_RESCAN )
@@ -1397,19 +1266,13 @@ ExpandTMacro proc __ccall private uses rsi rdi rbx outbuf:string_t,
 
             imul ebx,i,asm_tok
             add  rbx,tokenarray
-
             .if ( [rbx].token == T_ID )
-
                 mov sym,SymFindID( rbx )
 
                 ; expand macro functions
 
-                .if ( rax &&
-                      [rax].asym.state == SYM_MACRO &&
-                      [rax].asym.isdefined &&
-                      [rax].asym.isfunc &&
-                      [rbx+asm_tok].token == T_OP_BRACKET &&
-                      equmode == FALSE )
+                .if ( rax && [rax].asym.state == SYM_MACRO && [rax].asym.isdefined &&
+                      [rax].asym.isfunc && [rbx+asm_tok].token == T_OP_BRACKET && equmode == FALSE )
 
                     mov rcx,[rbx].tokpos
                     sub rcx,outbuf
@@ -1517,7 +1380,6 @@ RebuildLine proc __ccall private uses rsi rdi rbx newstring:string_t, i:int_t,
             jmp toend
         .endif
     .endif
-
     .if ( addbrackets )
         mov byte ptr [rdi],'<'
         inc rdi
@@ -1609,7 +1471,6 @@ ExpandToken proc __ccall private uses rsi rdi rbx line:string_t, pi:ptr int_t, t
 
             mov al,MODULE._model
             .if ( al == MODEL_COMPACT || al == MODEL_LARGE || al == MODEL_HUGE )
-
                 mov edx,T_ES
                 mov ecx,[rbx].tokval
                 .if ( ecx == T_AX )
@@ -1625,35 +1486,22 @@ ExpandToken proc __ccall private uses rsi rdi rbx line:string_t, pi:ptr int_t, t
         .endif
 
         .if ( [rbx].token == T_ID )
-
             mov rsi,SymFindID( rbx )
-
             ; don't check isdefined flag (which cannot occur in pass one, and this code usually runs
             ; in pass one only!
-
             .if ( rsi )
-
                 .if ( [rsi].asym.state == SYM_MACRO )
-
                     mov ecx,i
                     mov edi,ecx ;; save index of macro name
-
                     .if ( [rsi].asym.isfunc )
-
                         ; ignore macro functions without a following '('
-
                         .continue .if ( [rbx+asm_tok].token != T_OP_BRACKET )
-
                         inc i
                         add rbx,asm_tok
-
                         .if ( equmode == TRUE )
-
                             inc i ; skip '('
                             add rbx,asm_tok
-
                             ; go beyond the ')'
-
                             .for ( ecx = 1: i < max: i++, rbx += asm_tok )
                                 .if ( [rbx].token == T_OP_BRACKET )
                                     inc ecx
@@ -1666,27 +1514,20 @@ ExpandToken proc __ccall private uses rsi rdi rbx line:string_t, pi:ptr int_t, t
                             sub rbx,asm_tok
                            .continue
                         .endif
-
                         xor edx,edx
                         .if edi == 1
                             mov edx,MF_LABEL
                         .endif
-
                         mov i,RunMacro( rsi, i, tokenarray, buffer, edx, &is_exitm )
                         .return .if ( eax == -1 )
-
                         imul ebx,i,asm_tok
                         add rbx,tokenarray
-
                         ; expand text, but don't if macro was at position 0 (might be a text macro definition directive
                         ; v2.09: don't expand further if addbrackets is set
-
                         .if edi && !addbrackets
                             .return .ifd ExpandTMacro( buffer, tokenarray, equmode, 0 ) == ERROR
                         .endif
-
                         ; get size of string to replace ( must be done before AddTokens()
-
                         imul ecx,edi,asm_tok
                         mov rax,[rbx-asm_tok].tokpos
                         inc rax
@@ -1698,7 +1539,6 @@ ExpandToken proc __ccall private uses rsi rdi rbx line:string_t, pi:ptr int_t, t
                         mov ecx,edx
                         sub ecx,i
                         AddTokens( tokenarray, edx, ecx, TokenCount )
-
                         mov eax,edi
                         inc eax
                         sub eax,i
@@ -1713,12 +1553,11 @@ ExpandToken proc __ccall private uses rsi rdi rbx line:string_t, pi:ptr int_t, t
                         .return .ifd RebuildLine( buffer, edi, tokenarray, size, edx, addbrackets ) == ERROR
                         mov rc,STRING_EXPANDED
                         mov i,edi
-
                     .else
-
+                        ;
                         ; a macro proc is expanded at pos 0 or pos 2
                         ; (or at pos 1 if sym->label is on)
-
+                        ;
                         mov edx,i
                         mov rcx,tokenarray
                         .if ( edx == 0 || ( edx == 2 && ( [rcx+asm_tok].asm_tok.token == T_COLON ||
@@ -1727,51 +1566,43 @@ ExpandToken proc __ccall private uses rsi rdi rbx line:string_t, pi:ptr int_t, t
                         .else
                             .continue
                         .endif
-
+                        ;
                         ; v2.08: write optional code label. This has been
                         ; moved out from RunMacro().
-
+                        ;
                         .if ( edx == 2 )
                             .return .ifd WriteCodeLabel( line, tokenarray ) == ERROR
                             mov edx,i
                         .endif
-
                         mov ecx,MF_NOSAVE
                         .if ( edx == 1 )
                             or ecx,MF_LABEL
                         .endif
                         inc edx
-
                         .ifd ( RunMacro( rsi, edx, tokenarray, NULL, ecx, &is_exitm ) == -1 )
                             .return
                         .endif
                         .return EMPTY ; no further processing
                     .endif
-
                 .elseif ( [rsi].asym.state == SYM_TMACRO )
-
                     .if ( [rbx-asm_tok].token == T_DOT )
-
+                        ;
                         ; v2.34.01 - Name conflict with register param and stuct members
                         ;
                         ; This apply to SYSCALL-64, WATCALL-32, and FASTCALL-32
-
+                        ;
                         mov ecx,i
                         sub ecx,2
                         lea rdx,[rbx-asm_tok*2]
-
+                        ;
                         ; [reg].type.name
-
+                        ;
                         .while ( [rdx-asm_tok].asm_tok.token == T_DOT )
-
                             sub ecx,2
                             lea rdx,[rdx-asm_tok*2]
                         .endw
-
                         .if ( [rdx].asm_tok.token == T_CL_SQ_BRACKET )
-
                             .for ( eax = 0 : rdx > tokenarray : rdx -= asm_tok, ecx-- )
-
                                 .if ( [rdx].asm_tok.token == T_OP_SQ_BRACKET )
                                     dec eax
                                    .break .ifz
@@ -1780,7 +1611,6 @@ ExpandToken proc __ccall private uses rsi rdi rbx line:string_t, pi:ptr int_t, t
                                 .endif
                             .endf
                         .endif
-
                         mov i2,ecx
                         .if ( MODULE.class_reg == 0 )
                         .ifd ( EvalOperand( &i2, tokenarray, TokenCount, &opndx, EXPF_NOERRMSG ) != ERROR )
@@ -1788,12 +1618,10 @@ ExpandToken proc __ccall private uses rsi rdi rbx line:string_t, pi:ptr int_t, t
                         .endif
                         .endif
                     .endif
-
                     tstrcpy( buffer, [rsi].asym.string_ptr )
                     .ifd ( ExpandTMacro( buffer, tokenarray, equmode, 0 ) == ERROR )
                         .return
                     .endif
-
                     mov edx,tstrlen( [rbx].string_ptr )
                     mov rcx,[rbx].tokpos
                     sub rcx,line
@@ -1801,13 +1629,12 @@ ExpandToken proc __ccall private uses rsi rdi rbx line:string_t, pi:ptr int_t, t
                         .return
                     .endif
                     mov rc,STRING_EXPANDED
-
                 .elseif ( [rsi].asym.state == SYM_STACK && i > 2 &&
                           [rbx-asm_tok].token == T_OP_BRACKET && [rbx-asm_tok*2].tokval == T_LDR )
-
+                    ;
                     ; v2.36.01 -- extension: pull register from ldr(param)
                     ; v2.36.11 -- moved here
-
+                    ;
                     .if ( [rsi].asym.regparam )
                         movzx ecx,[rsi].asym.param_reg
                         GetResWName( ecx, buffer )
@@ -1831,25 +1658,18 @@ render_ldr:
             .endif
         .endif
     .endf
-
     mov ecx,i
     mov rax,pi
     mov [rax],ecx
-
     .if ( evaluate )
-
         mov old_tokencount,TokenCount
         mov rbx,tokenarray
         mov edx,pos
         lea rax,[rdx+1]
-
         .if ( eax == i ) ; just a single %?
-
             mov opndx.value,0
             mov i,edx
-
         .else
-
             mov i,edx
             inc edx
             imul ecx,ecx,asm_tok
@@ -1863,7 +1683,6 @@ render_ldr:
             mov edi,old_tokencount
             inc edi
             mov TokenCount,Tokenize( buffer, edi, tokenarray, TOK_RESCAN )
-
             mov i2,edi
             .ifd EvalOperand( &i2, tokenarray, TokenCount, &opndx, EXPF_NOUNDEF ) == ERROR
                 mov opndx.value,0 ; v2.09: assume value 0, don't return with ERROR
@@ -1873,14 +1692,12 @@ render_ldr:
             .endif
             mov TokenCount,old_tokencount
         .endif
-
 if TEVALUE_UNSIGNED
-
+        ;
         ; v2.03: Masm compatible: returns an unsigned value
-
+        ;
         mov opndx.hvalue,0
         myltoa( opndx.llvalue, StringBufferEnd, MODULE.radix, FALSE, FALSE )
-
 else
         xor eax,eax
         .if ( opndx.hvalue < 0 )
@@ -1888,8 +1705,9 @@ else
         .endif
         myltoa( opndx.llvalue, StringBufferEnd, MODULE.radix, eax, FALSE )
 endif
+        ;
         ; v2.05: get size of string to be "replaced"
-
+        ;
         mov rsi,pi
         mov esi,[rsi]
         imul eax,esi,asm_tok
@@ -1923,14 +1741,11 @@ endif
 ExpandLineItems proc __ccall uses rsi rdi line:string_t, i:int_t, tokenarray:token_t,
         addbrackets:int_t, equmode:int_t
 
-   .new k:int_t
-   .new buffer:string_t = alloc_line()
-
+    .new k:int_t
+    .new buffer:string_t = alloc_line()
     .for ( esi = 0 :: esi++ )
-
         mov edi,NOT_ERROR
         .for ( k = i : k < TokenCount : )
-
             ExpandToken(line, &k, tokenarray, TokenCount, addbrackets, equmode, buffer)
             .break(1) .if eax == ERROR
             .if eax == STRING_EXPANDED
@@ -1991,6 +1806,23 @@ ExpandLiterals proc __ccall uses rbx i:int_t, tokenarray:token_t
     ret
     endp
 
+
+; Find a member function of a class (::new/::delete)
+
+GetClassMethod proc __ccall uses rsi rdi hash:uint_t, idlen:int_t
+    mov rsi,CurrSeg
+    mov rdi,CurrProc
+    xor eax,eax
+    .if ( rdi && [rdi].asym.ClassProc && rsi == [rdi].asym.segm &&
+        !( ProcStatus & ( PRST_INSIDE_PROLOGUE or PRST_INSIDE_EPILOGUE ) ) )
+        mov rdi,[rdi].asym.class
+        .if SearchInStruct( [rdi].asym.vtable, ldr(idlen), ldr(hash), 0, 0 )
+            mov rdx,rdi
+        .endif
+    .endif
+    ret
+    endp
+
 ; Expand class member functions and data
 
 ExpandClass proc __ccall uses rsi rdi rbx buffer:string_t, string:string_t, tokenarray:token_t
@@ -1999,38 +1831,44 @@ ExpandClass proc __ccall uses rsi rdi rbx buffer:string_t, string:string_t, toke
 
     mov rax,CurrSeg
     mov rcx,CurrProc
-    .if ( rcx && [rcx].asym.ClassProc && TokenCount > 1 && rax == [rcx].asym.segm &&
+    .if ( rcx && [rcx].asym.LocalClass && TokenCount > 1 && rax == [rcx].asym.segm &&
         !( ProcStatus & ( PRST_INSIDE_PROLOGUE or PRST_INSIDE_EPILOGUE ) ) )
 
         .for ( rdi = [rcx].asym.class : [rbx].token != T_FINAL : rbx+=asm_tok )
 
-            .if ( [rbx].token == T_ID && ![rbx].AtLabel && !( rbx > tokenarray && [rbx-asm_tok].token == T_DOT ) )
+            .if ( [rbx].token == T_ID && ![rbx].AtLabel &&
+                !( rbx > tokenarray && [rbx-asm_tok].token == T_DOT ) )
 
                 mov rsi,SymFindID( rbx )
-                mov eax,[rbx].hash1
-                .if ( [rdi].asym.casesensitive )
-                    mov eax,[rbx].hash2
-                .endif
-                .if !SearchInStruct( rdi, [rbx].idlen, eax, 0, 0 )
+                .if ( rax && rbx > tokenarray && [rbx-asm_tok].token == T_DBL_COLON )
+                    ;
+                    ; In C++, Foo() uses standard unqualified name lookup (finding a member
+                    ; function inside the current class first), whereas ::Foo() uses the
+                    ; global scope resolution operator :: to bypass class/local scopes and
+                    ; call a global function.
+                    ;
+                    sub rbx,asm_tok
+                    tstrcpy( buffer, [rbx+asm_tok].tokpos )
+                    mov esi,asm_tok
+                .else
                     mov eax,[rbx].hash1
                     .if ( [rdi].asym.casesensitive )
                         mov eax,[rbx].hash2
                     .endif
-                    .if SearchInStruct( [rdi].asym.vtable, [rbx].idlen, eax, 0, 0 )
-                        xor esi,esi ; allow name conflict --> use class::method()
+                    .if !SearchInStruct( rdi, [rbx].idlen, eax, 0, 0 )
+                        mov eax,[rbx].hash1
+                        .if ( [rdi].asym.casesensitive )
+                            mov eax,[rbx].hash2
+                        .endif
+                        SearchInStruct( [rdi].asym.vtable, [rbx].idlen, eax, 0, 0 )
                     .endif
+                    .continue .if !rax
+                    tsprintf( buffer, "[%r].%s.%s", MODULE.class_reg, [rdi].asym.name, [rbx].tokpos )
+                    mov esi,asm_tok*6
                 .endif
-                .continue .if !rax
-                .if ( rsi )
-                    asmerr( 2004, [rsi].asym.name )
-                   .continue
-                .endif
-                tsprintf( buffer, "[%r].%s.%s", MODULE.class_reg, [rdi].asym.name, [rbx].tokpos )
                 tstrcpy( [rbx].tokpos, buffer )
                 mov TokenCount,Tokenize( string, 0, tokenarray, TOK_DEFAULT )
-                mov esi,asm_tok*6
                 .if ( [rbx].IsProc && rbx == tokenarray )
-
                     tsprintf( buffer, "%r %s", T_INVOKE, [rbx].tokpos )
                     tstrcpy( [rbx].tokpos, buffer )
                     mov TokenCount,Tokenize( string, 0, tokenarray, TOK_DEFAULT )
@@ -2059,6 +1897,7 @@ ExpandLine proc __ccall uses rsi rdi rbx string:string_t, tokenarray:token_t
    .new class         : string_t
    .new sym           : asym_t
    .new buffer        : string_t = alloc_line()
+   .new is_static     : byte
 
     ; filter certain conditions.
     ; bracket_flags: for (preprocessor) directives that expect a literal
@@ -2071,35 +1910,19 @@ ExpandLine proc __ccall uses rsi rdi rbx string:string_t, tokenarray:token_t
         mov count,esi
         mov rc,esi
         mov rbx,tokenarray
-
         .if ( TokenCount > 2 )
-
             .if ( [rbx+asm_tok].token == T_COLON || [rbx+asm_tok].token == T_DBL_COLON )
-
                 ; no expansion right of label:[:]
-
-                .if ( [rbx].token != T_ID || [rbx+asm_tok].token == T_COLON || [rbx+asm_tok*2].token != T_ID )
-
-                   .break
-                .endif
-
-                .if SymFindID( &[rbx+asm_tok*2] )
-                    .if ( [rax].asym.state == SYM_MACRO )
-
-                       .break
-                    .endif
-                .endif
-                .if ( [rbx+asm_tok*2].token == T_DIRECTIVE )
-                    add rbx,asm_tok*2
+                .if ( [rbx].token == T_ID )
+                    .break .if ( [rbx+asm_tok].token == T_COLON )
+                    .break .if ( [rbx+asm_tok*2].token != T_ID )
                 .endif
             .endif
         .endif
 
-        mov rdx,tokenarray
         .if ( [rbx].token == T_DIRECTIVE )
 
             .if ( TokenCount == 1 && [rbx].tokval == T_ENDP )
-
                 mov rcx,CurrProc
                 .if ( rcx )
                     tsprintf( string, "%s %r", [rcx].asym.name, T_ENDP )
@@ -2142,9 +1965,9 @@ ExpandLine proc __ccall uses rsi rdi rbx string:string_t, tokenarray:token_t
                .break
             .endif
 
-        .elseif TokenCount > 1 && [rdx+asm_tok].asm_tok.token == T_DIRECTIVE
+        .elseif ( TokenCount > 1 && [rbx+asm_tok].asm_tok.token == T_DIRECTIVE )
 
-            mov al,[rdx+asm_tok].asm_tok.dirtype
+            mov al,[rbx+asm_tok].asm_tok.dirtype
             .switch al
             .case DRT_CATSTR
                 mov bracket_flags,-1
@@ -2184,7 +2007,7 @@ ExpandLine proc __ccall uses rsi rdi rbx string:string_t, tokenarray:token_t
                 mov count,2
                .endc
             .case DRT_MACRO
-                SymFindID( rdx )
+                SymFindID( rbx )
                 ; don't expand macro DEFINITIONs!
                 ; the name is an exception, if it's not the macro itself
 
@@ -2205,13 +2028,11 @@ ExpandLine proc __ccall uses rsi rdi rbx string:string_t, tokenarray:token_t
         .else
             ; v2.08: expand the very first token and then ...
             mov rc,ExpandToken( string, &count, tokenarray, 1, FALSE, FALSE, buffer )
-
             .if ( eax == ERROR || eax == EMPTY )
-
                .break
             .endif
 
-            .if ( rc == STRING_EXPANDED )
+            .if ( eax == STRING_EXPANDED )
                 ;
                 ; ... fully retokenize - the expansion might have revealed a
                 ; conditional assembly directive
@@ -2223,11 +2044,9 @@ ExpandLine proc __ccall uses rsi rdi rbx string:string_t, tokenarray:token_t
             .if ( count == 1 && [rax].asm_tok.token == T_ID && [rax+asm_tok].asm_tok.token == T_ID )
                 mov rc,ExpandToken( string, &count, tokenarray, 2, FALSE, FALSE, buffer )
                 .if ( eax == ERROR || eax == EMPTY )
-
                    .break
                 .endif
-                .if ( rc == STRING_EXPANDED )
-
+                .if ( eax == STRING_EXPANDED )
                     mov TokenCount,Tokenize( string, 0, tokenarray, TOK_DEFAULT )
                    .continue
                 .endif
@@ -2251,15 +2070,12 @@ ExpandLine proc __ccall uses rsi rdi rbx string:string_t, tokenarray:token_t
                 shr bracket_flags,1
             .endif
             ExpandToken( string, &count, tokenarray, TokenCount, addbrackets, FALSE, buffer )
-
             .ifs ( eax < NOT_ERROR ) ; ERROR or EMPTY?
-
                 mov rc,eax
                .break( 1 )
             .endif
-
-            .if eax == STRING_EXPANDED
-                mov rc,STRING_EXPANDED
+            .if ( eax == STRING_EXPANDED )
+                mov rc,eax
             .endif
             imul ebx,count,asm_tok
             add rbx,tokenarray
@@ -2267,7 +2083,6 @@ ExpandLine proc __ccall uses rsi rdi rbx string:string_t, tokenarray:token_t
                 inc count
             .endif
         .endw
-
         .if ( rc == STRING_EXPANDED )
             mov TokenCount,Tokenize( string, 0, tokenarray, TOK_RESCAN or TOK_LINE )
         .endif
@@ -2276,7 +2091,6 @@ ExpandLine proc __ccall uses rsi rdi rbx string:string_t, tokenarray:token_t
         .if ( TokenCount > 2 && [rbx].Expand )
 
             .if ( [rbx].IsProc )
-
                 mov esi,T_INVOKE
                 .if ( [rbx].token == T_ID )
                     SymFindID( rbx )
@@ -2291,11 +2105,11 @@ ExpandLine proc __ccall uses rsi rdi rbx string:string_t, tokenarray:token_t
 
             .for ( : [rbx].token != T_FINAL : rbx += asm_tok )
 
-                .if ( [rbx+asm_tok].token == T_DBL_COLON )
+                .if ( [rbx].token == T_ID && [rbx+asm_tok].token == T_DBL_COLON )
 
+                    mov is_static,0
                     mov class,[rbx].string_ptr
-                    mov sym,SymFind( rax )
-
+                    mov sym,SymFindID( rbx )
                     .if ( rax )
                         .if ( [rax].asym.state == SYM_TYPE )
                             .while ( [rax].asym.type )
@@ -2305,22 +2119,26 @@ ExpandLine proc __ccall uses rsi rdi rbx string:string_t, tokenarray:token_t
                         mov rcx,[rax].asym.name
                         mov class,rcx
                         mov sym,rax
+
+                        .if ( [rbx+asm_tok*2].token == T_ID && [rax].asym.hasvtable )
+                            mov rdi,rax
+                            .if SearchInStruct( [rdi].asym.vtable,
+                                    [rbx+asm_tok*2].idlen, [rbx+asm_tok*2].hash2, 0, 0 )
+                                .if ( [rax].asym.StaticMethod )
+                                    inc is_static
+                                .endif
+                            .endif
+                            mov rax,rdi
+                        .endif
                     .endif
 
                     xor edi,edi
                     mov ecx,[rbx+3*asm_tok].tokval
                     .if ( [rbx+3*asm_tok].token == T_DIRECTIVE && ( ecx == T_PROC || ecx == T_PROTO ) )
-
-                        ; if 'class::name proto|proc'
-
-                        inc edi
+                        inc edi ; if 'class::name proto|proc'
                         .if ( rax && [rax].asym.isclass )
-
-                            ; - add 'this:ptr class' as first argument
-
-                            inc edi
+                            inc edi ; - add 'this:ptr class' as first argument
                         .endif
-
                     .else
 
                         ; class::name(..
@@ -2343,9 +2161,7 @@ ExpandLine proc __ccall uses rsi rdi rbx string:string_t, tokenarray:token_t
                     .endif
 
                     mov tmp,edi
-
                     .if ( edi )
-
                         mov rdi,buffer
                         mov rdx,tokenarray
                         mov rsi,[rdx].asm_tok.tokpos
@@ -2358,9 +2174,7 @@ ExpandLine proc __ccall uses rsi rdi rbx string:string_t, tokenarray:token_t
                             stosb
                         .until !al
                         mov byte ptr [rdi-1],'_'
-
                         .if ( [rbx].hash2 == [rbx+asm_tok*2].hash2 )
-
                             mov rsi,class
                             .repeat
                                 lodsb
@@ -2375,7 +2189,7 @@ ExpandLine proc __ccall uses rsi rdi rbx string:string_t, tokenarray:token_t
                         .endif
                     .endif
 
-                    .if ( tmp == 1 )
+                    .if ( tmp == 1 || is_static )
 
                         mov ecx,tstrlen(rsi)
                         inc ecx
@@ -2389,12 +2203,9 @@ ExpandLine proc __ccall uses rsi rdi rbx string:string_t, tokenarray:token_t
                             .break .if ( [rbx+rdx].token == T_COLON )
                             .break .if ( [rbx+rdx].token == T_STRING )
                         .endf
-
                         .if ( [rbx+rdx].token == T_COLON && [rbx+rdx-asm_tok].token == T_ID )
-
                             sub rdx,asm_tok
                         .endif
-
                         mov rcx,[rbx+rdx].tokpos
                         sub rcx,rsi
                         rep movsb
@@ -2418,8 +2229,7 @@ ExpandLine proc __ccall uses rsi rdi rbx string:string_t, tokenarray:token_t
                             inc rcx
                             mov al,[rcx]
                         .endw
-
-                        .if ( [rbx+rdx].token == T_COLON || 
+                        .if ( [rbx+rdx].token == T_COLON ||
                             ( [rbx+rdx].token != T_FINAL && [rbx+rdx+asm_tok].token == T_COLON ) )
                             mov eax,' ,'
                             stosw
@@ -2428,12 +2238,12 @@ ExpandLine proc __ccall uses rsi rdi rbx string:string_t, tokenarray:token_t
                         inc ecx
                         rep movsb
                     .endif
-
                     .if ( tmp )
-
                         mov TokenCount,Tokenize( tstrcpy(string, buffer), 0, tokenarray, TOK_DEFAULT )
-                        .if ( MODULE.class_reg && tmp == 2 && [rbx+asm_tok].token == T_DIRECTIVE && [rbx+asm_tok].tokval == T_PROC )
-                            mov MODULE.class_sym,sym
+                        .if ( tmp == 2 && [rbx+asm_tok].token == T_DIRECTIVE && [rbx+asm_tok].tokval == T_PROC )
+                            .if ( is_static == 0 )
+                                mov MODULE.class_sym,sym
+                            .endif
                         .endif
                         .if ( TokenCount > 2 && rbx == tokenarray && [rbx].IsProc && [rbx+asm_tok].token == T_OP_BRACKET )
                             tsprintf( buffer, "%r %s", T_INVOKE, [rbx].tokpos )
@@ -2441,10 +2251,64 @@ ExpandLine proc __ccall uses rsi rdi rbx string:string_t, tokenarray:token_t
                         .endif
                         sub rbx,asm_tok
                     .endif
+
+                .elseif ( [rbx].token == T_DBL_COLON && [rbx+asm_tok].token == T_ID &&
+                          [rbx+asm_tok*2].token == T_OP_BRACKET )
+
+                    ; -- special handling for ::new and ::delete
+
+                    mov edx,[rbx+asm_tok].hash2
+                    .if ( edx == HASHC(delete) || edx == HASHC(new) )
+                        ;
+                        ; Customized memory allocation
+                        ;
+                        ; macros ::new(size) and ::delete(ptr)
+                        ;
+                        ; 1. local:   overloaded memory operators inside a class
+                        ; 2. global:  OPTION new:<proc>, delete:<proc>
+                        ; 3. default: malloc/free
+                        ;
+                        mov rdi,buffer
+                        mov rax,tokenarray
+                        mov rsi,[rax].asm_tok.tokpos
+                        mov rcx,[rbx].tokpos
+                        sub rcx,rsi
+                        rep movsb
+
+                        .if ( edx == HASHC(delete) )
+                            .if ( GetClassMethod( HASHC(delete), 6 ) && [rax].asym.StaticMethod )
+                                ;
+                                ; .static delete :ptr
+                                ;
+                                tsprintf( rdi, "%s_%s", [rdx].asym.name, [rax].asym.name )
+                            .else
+                                ;
+                                ; global or default
+                                ;
+                                lea rdx,@CStr("free")
+                                .if ( MODULE.OperatorDelete )
+                                    mov rdx,MODULE.OperatorDelete
+                                .endif
+                                tstrcpy( rdi, rdx )
+                            .endif
+                        .else
+                            ;
+                            ; ::new(...) becomes an alias for @ComAlloc here
+                            ;
+                            tstrcpy( rdi, "@ComAlloc" )
+                        .endif
+                        tstrcat( buffer, [rbx+asm_tok*2].tokpos )
+                        mov TokenCount,Tokenize( tstrcpy( string, buffer ), 0, tokenarray, TOK_DEFAULT )
+                       .continue( 1 )
+                    .endif
                 .endif
             .endf
         .endif
-        .if ( MODULE.class_reg )
+        ;
+        ; the :: operator is stripped, so this will fail ::foo --> foo --> call foo..
+        ;
+        .if ( MODULE.class_reg && ( !MODULE.GeneratedCode ||
+              ( MODULE.GeneratedCode == 1 && MODULE.ExpandStruct ) ) )
             ExpandClass( buffer, string, tokenarray )
         .endif
         .break .if ( rc != STRING_EXPANDED )

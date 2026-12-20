@@ -136,7 +136,7 @@ IS_SIGNED proto watcall :byte {
      iat_used       dd : 1 ?        ; v2.07: IAT entry of symbol used (SYM_EXTERNAL + isproc==1 only)
      isdata         dd : 1 ?        ; field first_size is valid
      fwdref         dd : 1 ?        ; symbol was forward referenced
-     isstatic       dd : 1 ?        ; SYM_EXTERNAL.target_type == SYM_MACRO
+     StaticMethod   dd : 1 ?        ; .static: SYM_EXTERNAL.target_type == SYM_MACRO
      isvtable       dd : 1 ?        ; vtable struct - classVtbl
      isclass        dd : 1 ?        ;
      vparray        dd : 1 ?        ; p.p.proc() - nested function call
@@ -152,6 +152,7 @@ IS_SIGNED proto watcall :byte {
      casesensitive  db : 1 ?        ; casemap on creation: -D<id> is case sensitive
      const_type     db : 1 ?        ; const value from type: <id> = BYTE
      IsGenerated    db : 1 ?        ; symbol is generated (label/string/float)
+     ClassProc      db : 1 ?        ; proc: .class sym set
     ends
     state           db ?
     mem_type        db ?
@@ -224,7 +225,7 @@ IS_SIGNED proto watcall :byte {
        weak         db : 1 ?        ; 1 if an unused "externdef"
        is_vararg    db : 1 ?        ; SYM_STACK, VARARG param
        is_vector    db : 1 ?        ; template is vector
-       ClassProc    db : 1 ?        ; proc: next is class sym
+       LocalClass   db : 1 ?        ; proc: class members are local (assume class:reg)
       ends
      ends
      record

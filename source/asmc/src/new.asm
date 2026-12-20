@@ -279,6 +279,7 @@ AssignStruct proc __ccall private uses rsi rdi rbx name:string_t, sym:asym_t, st
     ldr rdx,sym
     ldr rax,string
     lea rsi,[rax+1]
+    mov MODULE.ExpandStruct,1
     .if ( rdx )
         .while ( [rdx].asym.state == SYM_TYPE && [rdx].asym.type )
             .break .if ( rdx == [rdx].asym.type )
@@ -1010,6 +1011,7 @@ NewDirective proc __ccall uses rsi rdi rbx i:int_t, tokenarray:token_t
     .endif
     .if ( MODULE.line_queue.head )
         RunLineQueue()
+        mov MODULE.ExpandStruct,0
     .endif
     .return( rc )
     endp

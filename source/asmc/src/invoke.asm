@@ -3320,8 +3320,8 @@ InvokeDirective proc __ccall uses rsi rdi rbx i:int_t, tokenarray:token_t
             mov rax,pmacro
             .if ( rax )
                 mov [rsi].isinline,1
-                .if ( [rax].asym.isstatic )
-                    mov [rsi].isstatic,1
+                .if ( [rax].asym.StaticMethod )
+                    mov [rsi].StaticMethod,1
                 .endif
             .endif
         .endif
@@ -3331,7 +3331,7 @@ InvokeDirective proc __ccall uses rsi rdi rbx i:int_t, tokenarray:token_t
     .for ( rcx = [rdx].proc_info.paralist, numParam = 0 : rcx : rcx = [rcx].asym.nextparam, numParam++ )
     .endf
     mov j,i
-    .if ( [rsi].isstatic )
+    .if ( [rsi].StaticMethod )
         inc i
         imul ebx,i,asm_tok
         add rbx,tokenarray
@@ -3545,7 +3545,7 @@ InvokeDirective proc __ccall uses rsi rdi rbx i:int_t, tokenarray:token_t
             .if ( !cnt )
                 .if ( [rbx].token != T_FINAL )
                     lea rdx,[rbx+asm_tok]
-                    .if ( [rdi].isstatic )
+                    .if ( [rdi].StaticMethod )
                         mov rax,struct_ptr
                         .if ( rax )
                             mov rdx,rax
@@ -3569,7 +3569,7 @@ InvokeDirective proc __ccall uses rsi rdi rbx i:int_t, tokenarray:token_t
                 assume rsi:nothing
                 mov esi,1
                 mov rdx,args[0]
-                .if ( [rdi].isstatic )
+                .if ( [rdi].StaticMethod )
 
                     ; v2.36.22 -- a .static func {} may be base.a.b.class.func(...)
                     ; v2.37.46 -- struct_ptr points to *this as the last arguments

@@ -746,6 +746,22 @@ endif
             .else
                 .return( asmerr( 2026 ) )
             .endif
+        .case OP_NEW ; : <proc> | none
+            .if ( [rbx].token == T_ID && [rbx].hash1 == HASH(NONE) )
+                mov MODULE.OperatorNew,NULL
+                inc i
+            .elseif ( [rbx].token == T_STRING && [rbx].string_delim == '<' )
+                mov MODULE.OperatorNew,LclDup( rsi )
+                inc i
+            .endif
+        .case OP_DELETE ; : <proc> | none
+            .if ( [rbx].token == T_ID && [rbx].hash1 == HASH(NONE) )
+                mov MODULE.OperatorDelete,NULL
+                inc i
+            .elseif ( [rbx].token == T_STRING && [rbx].string_delim == '<' )
+                mov MODULE.OperatorDelete,LclDup( rsi )
+                inc i
+            .endif
         .endsw
         tokptr(i)
         .break .if ( [rbx].token != T_COMMA )

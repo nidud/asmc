@@ -15,6 +15,9 @@ include extern.inc
 
 ifdef USE_COMALLOC
 
+GetClassMethod proto __ccall :uint_t, :int_t
+
+
 ; v2.36.16 - link to nearest public class
 ;
 ; C1 : public IUnknown
@@ -131,14 +134,26 @@ DefaultConstructor proc __ccall uses rsi rdi rbx sym:asym_t, table:token_t
    .new r_di:int_t
    .new size:int_t
    .new wsize:int_t
-   .new alloc:string_t = "malloc"
+   .new alloc:string_t
    .new i:int_t
    .new opnd:expr
    .new vinst:uint_t = T_MOV
    .new vstring[128]:char_t
+   .new allocater[256]:char_t
 
     ldr rsi,sym
     ldr rbx,table
+
+    lea rdi,allocater
+    mov alloc,rdi
+    lea rdx,@CStr("malloc")
+    .if ( MODULE.OperatorNew )
+        mov rdx,MODULE.OperatorNew
+    .endif
+    tstrcpy( rdi, rdx )
+    .if ( GetClassMethod( HASHC(new), 3 ) && [rax].asym.StaticMethod )
+        tsprintf( rdi, "%s_%s", [rdx].asym.name, [rax].asym.name )
+    .endif
 
     movzx eax,MODULE.Ofssize
     shl eax,2
@@ -166,17 +181,17 @@ DefaultConstructor proc __ccall uses rsi rdi rbx sym:asym_t, table:token_t
 
             ; v2.38.12: use expression
 
-            imul    edx,i,asm_tok
-            add     rdx,TokenArray
-            lea     rdi,vstring
-            mov     rcx,[rdx].asm_tok.tokpos
-            mov     rax,[rbx].asm_tok.tokpos
-            sub     rcx,rax
-            xchg    rax,rsi
-            rep     movsb
-            mov     byte ptr [rdi],0
-            mov     rsi,rax
-            mov     edi,MODULE.accumulator
+            imul edx,i,asm_tok
+            add  rdx,TokenArray
+            lea  rdi,vstring
+            mov  rcx,[rdx].asm_tok.tokpos
+            mov  rax,[rbx].asm_tok.tokpos
+            sub  rcx,rax
+            xchg rax,rsi
+            rep  movsb
+            mov  byte ptr [rdi],0
+            mov  rsi,rax
+            mov  edi,MODULE.accumulator
 
             .if ( [rdx].asm_tok.token == T_COMMA )
                 .if ( [rdx+asm_tok].asm_tok.token == T_REG )

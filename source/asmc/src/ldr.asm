@@ -63,9 +63,14 @@ LoadRegister proc __ccall private uses rbx i:int_t, tokenarray:token_t
     .elseif ( MODULE.Ofssize == USE16 && [rbx].token == T_OP_SQ_BRACKET )
         jmp move_param
     .endif
-    .if ( SymFind( [rbx].string_ptr ) == NULL )
+    xor eax,eax
+    .if ( [rbx].token == T_ID )
+        SymFindID( rbx )
+    .endif
+    .if ( rax == NULL )
         .return asmerr( 2008, [rbx].string_ptr )
-    .elseif ( fc && [rax].asym.regparam )
+    .endif
+    .if ( fc && [rax].asym.regparam )
         movzx ecx,[rax].asym.param_reg
         .if ( reg == 0 )
             AddLineQueueX( " %r %s, %r", T_MOV, string, ecx )

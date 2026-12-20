@@ -7,7 +7,7 @@
 
 ifndef _ASMC_VER
 define _ASMC_VER    241
-define _ASMC_BUILD  9
+define _ASMC_BUILD  10
 define _ASMC_MAJOR  (_ASMC_VER / 100)
 define _ASMC_MINOR  (_ASMC_VER MOD 100)
 
@@ -134,6 +134,16 @@ HASH macro string
   forc x,<string>
    FNVHASH = (FNVHASH * FNVPRIME) and 0xFFFFFFFF
    FNVHASH = FNVHASH xor ('&x&' or 0x20)
+   endm
+  exitm<FNVHASH>
+  endm
+
+HASHC macro string
+ local FNVHASH
+  FNVHASH = FNVBASE
+  forc x,<string>
+   FNVHASH = (FNVHASH * FNVPRIME) and 0xFFFFFFFF
+   FNVHASH = FNVHASH xor '&x&'
    endm
   exitm<FNVHASH>
   endm
@@ -713,6 +723,7 @@ define PE_DLL               0x04
      emulator               db: 1 ? ; option emulator
      NoSignExtend           db: 1 ? ; option nosignextend
      defFlat                db: 1 ? ; v2.22: option segment:flat - default for segment definitions
+     ExpandStruct           db: 1 ? ; toggled by NewDirective() for ExpandClass()
     ends
     frame_auto              db ?    ; win64 only
     loopalign               db ?    ; OPTION:LOOPALIGN setting
@@ -797,6 +808,8 @@ endif
     WriteModule             proc local
     EndDirHook              proc local
     Pass1Checks             proc local
+    OperatorNew             string_t ?
+    OperatorDelete          string_t ?
     pe_flags                uint_t ?
     error_count             uint_t ?        ; total of errors so far
     warning_count           uint_t ?        ; total of warnings so far

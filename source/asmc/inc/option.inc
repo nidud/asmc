@@ -64,3 +64,5 @@ opt( FLOAT )            ; : <value>
 opt( DOTNAMEX )         ; : <ON|OFF>
 opt( MASM )             ; : <ON|OFF>
 opt( COMDAT )           ; : <ON|OFF>
+opt( NEW )              ; : <PROC>
+opt( DELETE )           ; : <PROC>

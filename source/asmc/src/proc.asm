@@ -1301,78 +1301,81 @@ endif
 
     ; check for USES
 
-    .new uses_cnt:int_t = 0
-    .if ( [rbx].token == T_ID )
-        mov rcx,[rbx].string_ptr
-        mov eax,[rcx]
-        or  eax,0x20202020
-        .if ( eax == 'sesu' && byte ptr [rcx+4] == 0 )
-            .new j:int_t
-            .new index:int_t
-            .new sym:asym_t
-            .if ( !IsPROC ) ; not for PROTO!
-                asmerr( 2008, [rbx].string_ptr )
-            .endif
-            ;
-            ; count register names which follow
-            ;
-            .for ( i++, rbx+=asm_tok, eax = 0 : [rbx+rax].token == T_REG : uses_cnt++, rax+=asm_tok )
-            .endf
-            .if ( uses_cnt == 0 )
-                asmerr( 2008, [rbx-asm_tok].tokpos )
+    .if ( IsPROC )
+
+        .new uses_cnt:int_t = 0
+        .if ( [rbx].token == T_ID )
+            mov rcx,[rbx].string_ptr
+            mov eax,[rcx]
+            or  eax,0x20202020
+            .if ( eax == 'sesu' && byte ptr [rcx+4] == 0 )
+                .new j:int_t
+                .new index:int_t
+                .new sym:asym_t
+                .if ( !IsPROC ) ; not for PROTO!
+                    asmerr( 2008, [rbx].string_ptr )
+                .endif
+                ;
+                ; count register names which follow
+                ;
+                .for ( i++, rbx+=asm_tok, eax = 0 : [rbx+rax].token == T_REG : uses_cnt++, rax+=asm_tok )
+                .endf
+                .if ( uses_cnt == 0 )
+                    asmerr( 2008, [rbx-asm_tok].tokpos )
+                .endif
             .endif
         .endif
-    .endif
 
-    add uses_cnt,MODULE.proc_usescnt
-    .new classreg:int_t = 0
-    .if ( [rdi].asym.ClassProc )
-        mov ecx,MODULE.class_reg
-        movzx eax,GetRegNo(ecx)
-        .switch eax
-        .case 6
-        .case 7
-            .endc .if ( Options.output_format == OFORMAT_ELF && MODULE.Ofssize == USE64 )
-        .case 3
-        .case 12
-        .case 13
-        .case 14
-        .case 15
-            mov classreg,ecx
-            inc uses_cnt
-        .endsw
-    .endif
+        add uses_cnt,MODULE.proc_usescnt
+        .new classreg:int_t = 0
+        .if ( [rdi].asym.LocalClass && MODULE.class_reg )
+            mov ecx,MODULE.class_reg
+            movzx eax,GetRegNo(ecx)
+            .switch eax
+            .case 6     ; rsi
+            .case 7     ; rdi
+                .endc .if ( Options.output_format == OFORMAT_ELF && MODULE.Ofssize == USE64 )
+            .case 3     ; rbx
+            .case 12    ; r12
+            .case 13    ; r13
+            .case 14    ; r14
+            .case 15    ; r15
+                mov classreg,ecx
+                inc uses_cnt
+            .endsw
+        .endif
 
-    .if ( uses_cnt )
-        mov     ecx,uses_cnt
-        inc     ecx
-        imul    ecx,ecx,sizeof( uint_16 )
-        mov     rdi,LclAlloc( ecx )
-        mov     [rsi].regslist,rdi
-        mov     eax,uses_cnt
-        stosw
-        ; read in registers
-        .for ( : [rbx].token == T_REG : i++, rbx+=asm_tok )
-            .if ( SizeFromRegister( [rbx].tokval ) == 1 )
-                asmerr( 2032 )
-            .endif
-            mov eax,[rbx].tokval
+        .if ( uses_cnt )
+            mov     ecx,uses_cnt
+            inc     ecx
+            imul    ecx,ecx,sizeof( uint_16 )
+            mov     rdi,LclAlloc( ecx )
+            mov     [rsi].regslist,rdi
+            mov     eax,uses_cnt
             stosw
-        .endf
-        .for ( ecx = 0 : ecx < MODULE.proc_usescnt : ecx++ )
-            lea rdx,MODULE.proc_usesregs
-            mov eax,[rdx+rcx*4]
-            stosw
-        .endf
-        mov eax,classreg
-        .if ( eax )
-            .for ( rdx = [rsi].regslist, ecx = 1 : ecx < uses_cnt : ecx++ )
-                .if ( ax == [rdx+rcx*2] )
-                    dec byte ptr [rdx]
-                   .break
+            ; read in registers
+            .for ( : [rbx].token == T_REG : i++, rbx+=asm_tok )
+                .if ( SizeFromRegister( [rbx].tokval ) == 1 )
+                    asmerr( 2032 )
                 .endif
+                mov eax,[rbx].tokval
+                stosw
             .endf
-            stosw
+            .for ( ecx = 0 : ecx < MODULE.proc_usescnt : ecx++ )
+                lea rdx,MODULE.proc_usesregs
+                mov eax,[rdx+rcx*4]
+                stosw
+            .endf
+            mov eax,classreg
+            .if ( eax )
+                .for ( rdx = [rsi].regslist, ecx = 1 : ecx < uses_cnt : ecx++ )
+                    .if ( ax == [rdx+rcx*2] )
+                        dec byte ptr [rdx]
+                       .break
+                    .endif
+                .endf
+                stosw
+            .endif
         .endif
     .endif
 
@@ -1627,17 +1630,17 @@ ProcDir proc __ccall uses rsi rdi rbx i:int_t, tokenarray:token_t
         mov CurrProc,rdi
         tsprintf(&strFUNC, "\"%s\"", [rdi].asym.name)
 
-        .if ( MODULE.class_reg )
+        ; As there are no reliable way if testing if the proc is member of a
+        ; class after the :: is stripped, the "preprocessor" sets the symbol
+        ; for the class in MODULE.class_sym.
 
-            ; As there are no reliable way if testing if the proc is member of a
-            ; class after the :: is stripped, the "preprocessor" sets the symbol
-            ; for the class in MODULE.class_sym.
-
-            mov rax,MODULE.class_sym
-            mov MODULE.class_sym,NULL
-            .if ( rax && [rax].asym.hasvtable )
-                mov [rdi].asym.class,rax
-                mov [rdi].asym.ClassProc,1
+        mov rax,MODULE.class_sym
+        mov MODULE.class_sym,NULL
+        .if ( rax && [rax].asym.hasvtable )
+            mov [rdi].asym.class,rax
+            mov [rdi].asym.ClassProc,1
+            .if ( MODULE.class_reg )
+                mov [rdi].asym.LocalClass,1
             .endif
         .endif
 
@@ -3460,7 +3463,7 @@ runqueue:
         .endf
     .endif
     mov rdi,CurrProc
-    .if ( [rdi].asym.ClassProc )
+    .if ( [rdi].asym.LocalClass )
         AddLineQueueX( "%r %r,this", T_LDR, MODULE.class_reg )
     .endif
 

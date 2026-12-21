@@ -799,7 +799,7 @@ output_opc proc __ccall uses rdi rbx
                     xor eax,eax
                 .endsw
                 .if ( [rsi].Modifier.Rounding == 0 )
-                    .if ( v_size == 64 || [rsi].VReg.X_ZMM )
+                    .if ( v_size == 64 || [rsi].VReg.X_ZMM || [rsi].Modifier.ZMMUsed )
                         mov [rsi].Evex.P2.L1,1
                     .elseif ( v_size == 32 || [rsi].VReg.X_YMM )
                         mov [rsi].Evex.P2.L0,1

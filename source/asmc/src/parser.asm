@@ -2496,7 +2496,7 @@ process_register proc __ccall uses rsi rdi rbx CodeInfo:ptr code_info, CurrOpnd:
         .endif
         .endc
     .case eax & OP_YMM
-        .endc .if !( eax & OP_H )
+       .endc .if !( eax & OP_H )
     .case eax & OP_H
         .if ( eax & OP_R )
             mov [rsi].Prefix.Rex2,1
@@ -3267,7 +3267,15 @@ endif
 
         .endc .if ( [rsi].Modifier.Broadcast )
 
-        .if ( edx == OP_M && ( [rdi+expr].indirect ) )
+        .if ( ecx == OP_YMM )
+            ;
+            ; no VEX encoding for YMM
+            ;
+            mov [rsi].Prefix.Evex,1
+            .if ( edx == OP_M )
+                or [rsi].opnd[OPNI2].type,OP_M512
+            .endif
+        .elseif ( edx == OP_M && ( [rdi+expr].indirect ) )
             .return asmerr( 2023 )
         .endif
         .endc

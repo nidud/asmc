@@ -437,6 +437,11 @@ continue:
                 ; v2.08: handle '!' operator
                 ;
                 movsb
+                .if ( B[rsi] == '(' ) ; v2.41.13: added
+                    inc [rdx].brachets
+                .elseif ( B[rsi] == ')' )
+                    dec [rdx].brachets
+                .endif
             .endif
             movsb
             inc ecx

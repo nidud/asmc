@@ -1,24 +1,28 @@
+; 2.31.40 - expansion of strings in second pass
 
-    ; 2.31.40 - expansion of strings in second pass
-
-    .code
-
-foo proc string:ptr sbyte
-    ret
-    endp
+T macro S, B
+ ifdef BIN
+  db B
+ else
+  S
+ endif
+ endm
+ifdef BIN
+.data
+ db "error",0
+endif
+.code
+ T<foo proc string:ptr sbyte>,  <0x55, 0x48, 0x8b, 0xec>
+ T<ret>,                        <0xc9>
+ T<endp>,                       <0xc3>
 
 .template bar
     .inline pass2 { foo("error") }
     .ends
 
-    .code
-
-main proc
-
-  local b:bar
-
-    b.pass2()
-    ret
-    endp
-
-    end
+ T<main proc>,                  <0x55>
+ T<local b:bar>,                <0x48, 0x8b, 0xec>
+ T<b.pass2()>,                  <0x48, 0x8d, 0x4d, 0x00, 0x48, 0x83, 0xec, 0x20, 0x48, 0x8d, 0x0d, 0x17, 0x00, 0x00, 0x00, 0xe8, 0xe2, 0xff, 0xff, 0xff>
+ T<ret>,                        <0x48, 0x83, 0xc4, 0x20, 0xc9>
+ T<endp>,                       <0xc3>
+end

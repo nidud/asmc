@@ -1,7 +1,7 @@
 
-    ; 2.32.64 - @ComAlloc()
+; 2.32.64 - @ComAlloc()
 
-    option win64:3
+option win64:3
 
 define MessageBox <MessageBoxW>
 
@@ -9,30 +9,35 @@ define MessageBox <MessageBoxW>
     MessageBox proc
     CursorGet  proc
    .ends
-   .code
 
-malloc proc n:dword
-    ret
-    endp
+T macro S, B
+ ifdef BIN
+  db B
+ else
+  S
+ endif
+ endm
+.code
 
-TWindow::MessageBox proc
-    ret
-    endp
+ T<malloc proc n:dword>,        <0xc3>
+ T<   ret>,                     <0xc3>
+ T<   endp>,                    <0xc3>
 
-TWindow::CursorGet proc
-    ret
-    endp
+ T<TWindow::MessageBox proc>,   <0x48>
+ T<   ret>,                     <0x83>
+ T<   endp>,                    <0xec>
 
-main proc
+ T<TWindow::CursorGet proc>,    <0x28>
+ T<   ret>,                     <0xb9>
+ T<   endp>,                    <0x18>
 
-    mov rbx,@ComAlloc(TWindow)
-
-    assume rcx:ptr TWindow
-
-    [rcx].MessageBox() ; MessageBoxW()
-
-    ret
-    endp
-
-    end
-
+ T<main proc>,                  <0x00, 0x00, 0x00>
+ T<mov rbx,@ComAlloc(TWindow)>, <0xe8, 0xef, 0xff, 0xff, 0xff, 0x48, 0x85, 0xc0, 0x74, 0x1c, 0x48, 0x8d, 0x50, 0x08, 0x48, 0x89, 0x10, 0x48, 0x8d, 0x0d, 0xdd, 0xff, 0xff, 0xff, 0x48, 0x89, 0x0a, 0x48, 0x8d, 0x0d, 0xd4, 0xff, 0xff, 0xff, 0x48, 0x89, 0x4a, 0x08, 0x48, 0x8b, 0xd8>
+ assume rcx:ptr TWindow
+ ;
+ ; MessageBoxW()
+ ;
+ T<[rcx].MessageBox()>,         <0x48, 0x8b, 0x01, 0xff, 0x10>
+ T<ret>,                        <0x48, 0x83, 0xc4, 0x28>
+ T<endp>,                       <0xc3>
+end

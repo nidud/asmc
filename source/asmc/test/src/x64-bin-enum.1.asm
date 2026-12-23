@@ -1,37 +1,42 @@
 ;
 ; v2.30.20 - .enum
 ;
-    .code
-    option casemap:none
+option casemap:none
 
-    .enum
-        y,
-        n
+.enum
+    y,
+    n
 
-    .enum C {
-        a,
-        b
+.enum C {
+    a,
+    b
     }
 
-    .enum Day {
-         Sat=1, Sun, Mon, Tue, Wed, Thu, Fri }
+.enum Day {
+    Sat=1, Sun, Mon, Tue, Wed, Thu, Fri }
 
+.enum { a, b }
+.enum x : byte { A=5, B }
 
-    .enum { a, b }
-    .enum x : byte { A=5, B }
-
-    mov al,y
-    mov al,n
-    mov al,a
-    mov al,b
-    mov al,Sat
-    mov al,Sun
-    mov al,Mon
-    mov al,Tue
-    mov al,Wed
-    mov al,Thu
-    mov al,Fri
-    mov al,A
-    mov al,B
-
-    end
+T macro inst, binary
+ ifdef BIN
+  db binary
+ else
+  inst
+ endif
+ endm
+.code
+ T<mov al,y>,   <0xb0, 0x00>
+ T<mov al,n>,   <0xb0, 0x01>
+ T<mov al,a>,   <0xb0, 0x00>
+ T<mov al,b>,   <0xb0, 0x01>
+ T<mov al,Sat>, <0xb0, 0x01>
+ T<mov al,Sun>, <0xb0, 0x02>
+ T<mov al,Mon>, <0xb0, 0x03>
+ T<mov al,Tue>, <0xb0, 0x04>
+ T<mov al,Wed>, <0xb0, 0x05>
+ T<mov al,Thu>, <0xb0, 0x06>
+ T<mov al,Fri>, <0xb0, 0x07>
+ T<mov al,A>,   <0xb0, 0x05>
+ T<mov al,B>,   <0xb0, 0x06>
+end

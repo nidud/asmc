@@ -1,15 +1,23 @@
 
 ; 2.31.41 - "\0" --> db 0, 0
 
+T macro S, B
+ ifdef BIN
+  db B
+ else
+  S
+ endif
+ endm
+ifdef BIN
+.data
+ db 0, 0
+endif
 .code
-
-foo proc string:ptr sbyte
-    ret
-    endp
-
-main proc
-    foo("\0")
-    ret
-    endp
-
-    end
+ T<foo proc string:ptr sbyte>,  <0x55, 0x48, 0x8b, 0xec>
+ T<ret>,                        <0xc9>
+ T<endp>,                       <0xc3>
+ T<main proc>,                  <0x48, 0x83, 0xec, 0x20>
+ T<foo("\0")>,                  <0x48, 0x8d, 0x0d, 0x0f, 0x00, 0x00, 0x00, 0xe8, 0xea, 0xff, 0xff, 0xff>
+ T<ret>,                        <0x48, 0x83, 0xc4, 0x20>
+ T<endp>,                       <0xc3>
+end

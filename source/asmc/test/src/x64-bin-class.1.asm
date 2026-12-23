@@ -2,33 +2,30 @@
 ; v2.30.10 - Name order..
 ;
 ptr_t typedef ptr
-
 .class C
-    ;C   ptr_t ?
     Class   ptr_t ?
     C       proc :ptr
     Class   proc :ptr
-    .ends
-
-    .code
-
-    option win64:2
-
-    assume rcx:ptr C
-
-foo proc
-
-  local p:ptr C
-
-    C(0)
-    p.Class(1)
-    [rcx].Class(3)
-    mov rax,[rcx].Class
-    ret
-    endp
-
-C::C proc x:ptr
-    ret
-    endp
-
-    end
+   .ends
+T macro S, B
+ ifdef BIN
+  db B
+ else
+  S
+ endif
+ endm
+.code
+ option win64:2
+ assume rcx:ptr C
+ T<foo proc>,               <0x55, 0x48, 0x8b, 0xec>
+ T<local p:ptr C>,          <0x48, 0x83, 0xec, 0x30>
+ T<C(0)>,                   <0x33, 0xd2, 0x33, 0xc9, 0xe8, 0x1e, 0x00, 0x00, 0x00>
+ T<p.Class(1)>,             <0xba, 0x01, 0x00, 0x00, 0x00, 0x48, 0x8b, 0x4d, 0xf8, 0x48, 0x8b, 0x01, 0xff, 0x10>
+ T<[rcx].Class(3)>,         <0xba, 0x03, 0x00, 0x00, 0x00, 0x48, 0x8b, 0x01, 0xff, 0x10>
+ T<mov rax,[rcx].Class>,    <0x48, 0x8b>
+ T<ret>,                    <0x41>
+ T<endp>,                   <0x08>
+ T<C::C proc x:ptr>,        <0xc9>
+ T<ret>,                    <0xc3>
+ T<endp>,                   <0xc3>
+end

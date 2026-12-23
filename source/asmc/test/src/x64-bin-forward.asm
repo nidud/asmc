@@ -4,13 +4,14 @@
 ;--- assumed a 8-byte constant, which isn't an acceptable
 ;--- operand for CMP.
 
-	.code
-
-	cmp rax, [m64]
-;	cmp rcx, E1
-
-m64	dq 0
-
-;E1	equ 0
-
-	end
+T macro S, B
+ ifdef BIN
+  db B
+ else
+  S
+ endif
+ endm
+.code
+ T<cmp rax, [m64]>, <0x48, 0x3b, 0x05, 0x00, 0x00, 0x00, 0x00>
+ T<m64 dq 0>,       <0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00>
+end

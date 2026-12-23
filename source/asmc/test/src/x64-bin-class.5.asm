@@ -1,5 +1,5 @@
 
-    ; 2.31.53 - inline resolved in first pass
+; 2.31.53 - inline resolved in first pass
 
 .class Base
     Attribute proc
@@ -10,17 +10,21 @@
     ; Memory_Attribute equ <Base_Attribute>
     ;
     .ends
+T macro S, B
+ ifdef BIN
+  db B
+ else
+  S
+ endif
+ endm
+.code
+ T<Base::Attribute proc>,   <0x55, 0x48, 0x8b, 0xec>
+ T<ret>,                    <0xc9>
+ T<endp>,                   <0xc3>
 
-    .code
+ ; - error A2005: symbol redefinition : Memory_Attribute
 
-Base::Attribute proc
-    ret
-    endp
-
-    ; - error A2005: symbol redefinition : Memory_Attribute
-
-Memory::Attribute proc
-    ret
-    endp
-
-    end
+ T<Memory::Attribute proc>, <0x55, 0x48, 0x8b, 0xec>
+ T<ret>,                    <0xc9>
+ T<endp>,                   <0xc3>
+end

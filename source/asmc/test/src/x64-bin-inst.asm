@@ -1,20 +1,25 @@
 
 ;--- test 64bit specific instructions
 
+T macro S, B
+ ifdef BIN
+  db B
+ else
+  S
+ endif
+ endm
 .code
-
-	CWDE
-	CDQE
-	CDQ
-	CQO
-	IRETQ
-	CMPSQ
-	LODSQ
-	MOVSQ
-	SCASQ
-	STOSQ
-	SWAPGS
-	bswap eax
-	bswap rax
-
-	end
+ T<cwde>,       <0x98>
+ T<cdqe>,       <0x48, 0x98>
+ T<cdq>,        <0x99>
+ T<cqo>,        <0x48, 0x99>
+ T<iretq>,      <0x48, 0xcf>
+ T<cmpsq>,      <0x48, 0xa7>
+ T<lodsq>,      <0x48, 0xad>
+ T<movsq>,      <0x48, 0xa5>
+ T<scasq>,      <0x48, 0xaf>
+ T<stosq>,      <0x48, 0xab>
+ T<swapgs>,     <0x0f, 0x01, 0xf8>
+ T<bswap eax>,  <0x0f, 0xc8>
+ T<bswap rax>,  <0x48, 0x0f, 0xc8>
+end

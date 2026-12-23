@@ -173,6 +173,7 @@ RunMacro proc __ccall uses rsi rdi rbx mac:asym_t, idx:int_t, tokenarray:token_t
     local parm_end_delim    :int_t      ;; parameter end delimiter
     local p                 :string_t
     local parmstrings       :string_t
+    local curr_tokpos       :string_t
     local info              :macro_t
     local lnode             :srcline_t
     local sym               :asym_t
@@ -609,6 +610,7 @@ RunMacro proc __ccall uses rsi rdi rbx mac:asym_t, idx:int_t, tokenarray:token_t
                         imul ebx,idx,asm_tok
                         add rbx,tokenarray
                         mov rcx,[rbx+asm_tok].tokpos
+                        mov curr_tokpos,rdi
                         sub rcx,rdi
                         mov rsi,rdi
                         mov rdi,p
@@ -702,12 +704,28 @@ RunMacro proc __ccall uses rsi rdi rbx mac:asym_t, idx:int_t, tokenarray:token_t
                 mov rdi,p
                 mov rsi,[rbx].tokpos
                 .if ( [rbx].token == T_STRING && [rbx].string_delim == 0 )
-                    add rcx,rsi
-                    .for ( : rsi < rcx : )
+                    .for ( rcx += rsi : rsi < rcx : )
                         .if ( byte ptr [rsi] == '!' )
+                            ;
+                            ; v2.41.12: toggle double !!
+                            ;
+                            .if ( inside_literal && inside_angle_brackets )
+                                .for ( eax = 0, rdx = &[rsi-1] : rdx >= curr_tokpos &&
+                                       byte ptr [rdx] == '!' : rdx-- )
+                                    xor eax,1
+                                .endf
+                                .if ( eax )
+                                    dec rsi
+                                .endif
+                            .endif
                             inc rsi
                         .endif
-                        movsb
+                        ;
+                        ; v2.41.12: !< may fail here --> <<
+                        ;
+                        .if ( rsi != [rbx+asm_tok].tokpos )
+                            movsb
+                        .endif
                     .endf
                     mov p,rdi
                    .continue

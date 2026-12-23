@@ -1,72 +1,60 @@
+; 2.31.51 - __int128:
+;
+; ADD, SUB, MUL, DIV, MOD, NOT, SAL, SHL, SAR, SHR, AND, OR, XOR
+;
+; __float128:
+; 2.34.02 - added sqrt
+;
+; +, -, *, /, EQ, NE, LT, LE, GT, GE, SQRT
+;
 
-    ; 2.31.51 - __int128:
-    ;
-    ; ADD, SUB, MUL, DIV, MOD, NOT, SAL, SHL, SAR, SHR, AND, OR, XOR
-    ;
-    ; __float128:
-    ; 2.34.02 - added sqrt
-    ;
-    ; +, -, *, /, EQ, NE, LT, LE, GT, GE, SQRT
-    ;
+p = 3.14159265358979323846264338327950288419716939937511
+n = -2.0
 
-    p = 3.14159265358979323846264338327950288419716939937511
-    n = -2.0
+sqrt_approx macro f
+  local x
+    x = f sub 00010000000000000000000000000000r
+    x = x shr 1
+    x = x add 20000000000000000000000000000000r
+    exitm<x>
+    endm
 
-    sqrt_approx macro f
-
-      local x
-
-        x = f sub 00010000000000000000000000000000r
-        x = x shr 1
-        x = x add 20000000000000000000000000000000r
-        exitm<x>
-        endm
-
-    .code
-
-    mov rdx,HIGH64( p )
-    mov rax,LOW64 ( p )
-
-    mov rdx,HIGH64( sqrt( p ) )
-    mov rax,LOW64 ( sqrt( p ) )
-
-    mov rdx,HIGH64( sqrt_approx( p ) )
-    mov rax,LOW64 ( sqrt_approx( p ) )
-
-    mov rdx,HIGH64( not p )
-    mov rax,LOW64 ( not p )
-
-    mov rdx,HIGH64( n and -0.0 )
-    mov rax,LOW64 ( n and not -0.0 )
-
-    mov rdx,HIGH64( p or -0.0 )
-    mov rax,LOW64 ( p or not -0.0 )
-
-    mov rdx,HIGH64( n xor -0.0 )
-    mov rax,LOW64 ( n xor not -0.0 )
-
-    mov rdx,HIGH64( -0.0 sar 127 )
-    mov rax,LOW64 ( -0.0 shr 127 )
-
-    mov rdx,HIGH64( 00000000000000000000000000000001r sal 127 )
-    mov rax,LOW64 ( 00000000000000000000000000000001r shl 127 )
-
-    mov rdx,HIGH64( 00000000000000000000000000000010r mul p )
-    mov rax,LOW64 ( 00000000000000000000000000000010r mul p )
-
-    mov rdx,HIGH64( p div 00000000000000000000000000000010r )
-    mov rax,LOW64 ( p div 00000000000000000000000000000010r )
-
-    mov rdx,HIGH64( p mod 00000000000000000000000000000010r )
-    mov rax,LOW64 ( p mod 00000000000000000000000000000010r )
-
-    mov rdx,HIGH64( p mul 2 )
-    mov rax,LOW64 ( p mul 2 )
-
-    mov rdx,HIGH64( p div 2 )
-    mov rax,LOW64 ( p div 2 )
-
-    mov rdx,HIGH64( p mod 2 )
-    mov rax,LOW64 ( p mod 2 )
-
-    end
+T macro S, B
+ ifdef BIN
+  db B
+ else
+  S
+ endif
+ endm
+.code
+ T<mov rdx,HIGH64( p )>,                                            <0x48, 0xba, 0xd1, 0x42, 0x44, 0xb5, 0x1f, 0x92, 0x00, 0x40>
+ T<mov rax,LOW64 ( p )>,                                            <0x48, 0xb8, 0xb8, 0x01, 0x17, 0xc5, 0x8c, 0x89, 0x69, 0x84>
+ T<mov rdx,HIGH64( sqrt( p ) )>,                                    <0x48, 0xba, 0xf6, 0x4e, 0x1b, 0x89, 0xbf, 0xc5, 0xff, 0x3f>
+ T<mov rax,LOW64 ( sqrt( p ) )>,                                    <0x48, 0xb8, 0xc2, 0x5d, 0x0d, 0x52, 0xb0, 0xc3, 0x79, 0xaa>
+ T<mov rdx,HIGH64( sqrt_approx( p ) )>,                             <0x48, 0xba, 0x68, 0x21, 0xa2, 0xda, 0x0f, 0xc9, 0xff, 0x3f>
+ T<mov rax,LOW64 ( sqrt_approx( p ) )>,                             <0x48, 0xb8, 0xdc, 0x80, 0x8b, 0x62, 0xc6, 0xc4, 0x34, 0xc2>
+ T<mov rdx,HIGH64( not p )>,                                        <0x48, 0xba, 0x2e, 0xbd, 0xbb, 0x4a, 0xe0, 0x6d, 0xff, 0xbf>
+ T<mov rax,LOW64 ( not p )>,                                        <0x48, 0xb8, 0x47, 0xfe, 0xe8, 0x3a, 0x73, 0x76, 0x96, 0x7b>
+ T<mov rdx,HIGH64( n and -0.0 )>,                                   <0x48, 0xba, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x80>
+ T<mov rax,LOW64 ( n and not -0.0 )>,                               <0x48, 0xc7, 0xc0, 0x00, 0x00, 0x00, 0x00>
+ T<mov rdx,HIGH64( p or -0.0 )>,                                    <0x48, 0xba, 0xd1, 0x42, 0x44, 0xb5, 0x1f, 0x92, 0x00, 0xc0>
+ T<mov rax,LOW64 ( p or not -0.0 )>,                                <0x48, 0xc7, 0xc0, 0xff, 0xff, 0xff, 0xff>
+ T<mov rdx,HIGH64( n xor -0.0 )>,                                   <0x48, 0xba, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x40>
+ T<mov rax,LOW64 ( n xor not -0.0 )>,                               <0x48, 0xc7, 0xc0, 0xff, 0xff, 0xff, 0xff>
+ T<mov rdx,HIGH64( -0.0 sar 127 )>,                                 <0x48, 0xc7, 0xc2, 0xff, 0xff, 0xff, 0xff>
+ T<mov rax,LOW64 ( -0.0 shr 127 )>,                                 <0x48, 0xc7, 0xc0, 0x01, 0x00, 0x00, 0x00>
+ T<mov rdx,HIGH64( 00000000000000000000000000000001r sal 127 )>,    <0x48, 0xba, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x80>
+ T<mov rax,LOW64 ( 00000000000000000000000000000001r shl 127 )>,    <0x48, 0xc7, 0xc0, 0x00, 0x00, 0x00, 0x00>
+ T<mov rdx,HIGH64( 00000000000000000000000000000010r mul p )>,      <0x48, 0xba, 0x18, 0x2d, 0x44, 0x54, 0xfb, 0x21, 0x09, 0x00>
+ T<mov rax,LOW64 ( 00000000000000000000000000000010r mul p )>,      <0x48, 0xb8, 0x80, 0x1b, 0x70, 0x51, 0xcc, 0x98, 0x98, 0x46>
+ T<mov rdx,HIGH64( p div 00000000000000000000000000000010r )>,      <0x48, 0xba, 0x2d, 0x44, 0x54, 0xfb, 0x21, 0x09, 0x00, 0x04>
+ T<mov rax,LOW64 ( p div 00000000000000000000000000000010r )>,      <0x48, 0xb8, 0x1b, 0x70, 0x51, 0xcc, 0x98, 0x98, 0x46, 0x18>
+ T<mov rdx,HIGH64( p mod 00000000000000000000000000000010r )>,      <0x48, 0xc7, 0xc2, 0x00, 0x00, 0x00, 0x00>
+ T<mov rax,LOW64 ( p mod 00000000000000000000000000000010r )>,      <0x48, 0xc7, 0xc0, 0x08, 0x00, 0x00, 0x00>
+ T<mov rdx,HIGH64( p mul 2 )>,                                      <0x48, 0xba, 0xa3, 0x85, 0x88, 0x6a, 0x3f, 0x24, 0x01, 0x80>
+ T<mov rax,LOW64 ( p mul 2 )>,                                      <0x48, 0xb8, 0x70, 0x03, 0x2e, 0x8a, 0x19, 0x13, 0xd3, 0x08>
+ T<mov rdx,HIGH64( p div 2 )>,                                      <0x48, 0xba, 0x68, 0x21, 0xa2, 0xda, 0x0f, 0x49, 0x00, 0x20>
+ T<mov rax,LOW64 ( p div 2 )>,                                      <0x48, 0xb8, 0xdc, 0x80, 0x8b, 0x62, 0xc6, 0xc4, 0x34, 0xc2>
+ T<mov rdx,HIGH64( p mod 2 )>,                                      <0x48, 0xc7, 0xc2, 0x00, 0x00, 0x00, 0x00>
+ T<mov rax,LOW64 ( p mod 2 )>,                                      <0x48, 0xc7, 0xc0, 0x00, 0x00, 0x00, 0x00>
+end

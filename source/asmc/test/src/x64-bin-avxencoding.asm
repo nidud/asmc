@@ -1,32 +1,32 @@
 ;
 ; v2.34.58 avxencoding
 ;
-    .code
+T macro S, B
+ ifdef BIN
+  db B
+ else
+  S
+ endif
+ endm
+.code
+ T<vpdpbusd xmm1,xmm2,xmm3>,        <0x62, 0xf2, 0x6d, 0x08, 0x50, 0xcb>
+ T<vpmaddwd xmm1,xmm2,xmm3>,        <0xc5, 0xe9, 0xf5, 0xcb>
+ T<{evex} vpdpbusd xmm1,xmm2,xmm3>, <0x62, 0xf2, 0x6d, 0x08, 0x50, 0xcb>
+ T<{evex} vpmaddwd xmm1,xmm2,xmm3>, <0x62, 0xf1, 0x6d, 0x08, 0xf5, 0xcb>
+ option avxencoding:no_EVEX
+ T<vpdpbusd xmm1,xmm2,xmm3>,        <0xc4, 0xe2, 0x69, 0x50, 0xcb>
+ T<vpmaddwd xmm1,xmm2,xmm3>,        <0xc5, 0xe9, 0xf5, 0xcb>
+ option avxencoding:prefer_VEX
+ T<vpdpbusd xmm1,xmm2,xmm3>,        <0xc4, 0xe2, 0x69, 0x50, 0xcb>
+ T<vpmaddwd xmm1,xmm2,xmm3>,        <0xc5, 0xe9, 0xf5, 0xcb>
+ option avxencoding:prefer_VEX3
+ T<vpdpbusd xmm1,xmm2,xmm3>,        <0xc4, 0xe2, 0x69, 0x50, 0xcb>
+ T<vpmaddwd xmm1,xmm2,xmm3>,        <0xc5, 0xe9, 0xf5, 0xcb>
+ option avxencoding:prefer_EVEX
+ T<vpdpbusd xmm1,xmm2,xmm3>,        <0x62, 0xf2, 0x6d, 0x08, 0x50, 0xcb>
+ T<vpmaddwd xmm1,xmm2,xmm3>,        <0x62, 0xf1, 0x6d, 0x08, 0xf5, 0xcb>
+ option avxencoding:prefer_first
+ T<vpdpbusd xmm1,xmm2,xmm3>,        <0x62, 0xf2, 0x6d, 0x08, 0x50, 0xcb>
+ T<vpmaddwd xmm1,xmm2,xmm3>,        <0xc5, 0xe9, 0xf5, 0xcb>
+end
 
-    vpdpbusd xmm1, xmm2, xmm3
-    vpmaddwd xmm1, xmm2, xmm3
-
-    {evex} vpdpbusd xmm1, xmm2, xmm3
-    {evex} vpmaddwd xmm1, xmm2, xmm3
-
-    option avxencoding:no_EVEX
-    vpdpbusd xmm1, xmm2, xmm3
-    vpmaddwd xmm1, xmm2, xmm3
-
-    option avxencoding:prefer_VEX
-    vpdpbusd xmm1, xmm2, xmm3
-    vpmaddwd xmm1, xmm2, xmm3
-
-    option avxencoding:prefer_VEX3
-    vpdpbusd xmm1, xmm2, xmm3
-    vpmaddwd xmm1, xmm2, xmm3
-
-    option avxencoding:prefer_EVEX
-    vpdpbusd xmm1, xmm2, xmm3
-    vpmaddwd xmm1, xmm2, xmm3
-
-    option avxencoding:prefer_first
-    vpdpbusd xmm1, xmm2, xmm3
-    vpmaddwd xmm1, xmm2, xmm3
-
-    end

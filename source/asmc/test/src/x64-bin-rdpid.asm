@@ -2,7 +2,7 @@
 ;
 ; From GAS: rdpid-intel.d
 ;
-testcase macro B, S
+T macro S, B
  ifdef BIN
   db B
  else
@@ -10,6 +10,6 @@ testcase macro B, S
  endif
  endm
 .code
-testcase <0xf3, 0x0f, 0xc7, 0xf8>, <rdpid eax>
-testcase <0xf3, 0x0f, 0xc7, 0xf9>, <rdpid ecx>
+ T<rdpid eax>,  <0xf3, 0x0f, 0xc7, 0xf8>
+ T<rdpid ecx>,  <0xf3, 0x0f, 0xc7, 0xf9>
 end

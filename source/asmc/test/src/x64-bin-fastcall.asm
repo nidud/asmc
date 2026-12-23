@@ -1,51 +1,56 @@
 
-    ; 2.31.54 - Used args - win64:save
+; 2.31.54 - Used args - win64:save
 
-    .code
+option win64:1
 
-    option win64:1
+T macro S, B
+ ifdef BIN
+  db B
+ else
+  S
+ endif
+ endm
+.code
+ T<p1 proc a1:ptr>,                                         <0x48, 0x89, 0x4c, 0x24, 0x08, 0x55, 0x48, 0x8b, 0xec>
+ T<mov rax,a1>,                                             <0x48, 0x8b, 0x45, 0x10>
+ T<ret>,                                                    <0xc9>
+ T<endp>,                                                   <0xc3>
 
-p1  proc a1:ptr
-    mov rax,a1
-    ret
-    endp
+ T<p2 proc a1:ptr, a2:ptr>,                                 <0x48, 0x89, 0x4c, 0x24, 0x08, 0x48, 0x89, 0x54, 0x24, 0x10, 0x55, 0x48, 0x8b, 0xec>
+ T<mov rax,a1>,                                             <0x48, 0x8b, 0x45, 0x10>
+ T<mov rax,a2>,                                             <0x48, 0x8b, 0x45, 0x18>
+ T<ret>,                                                    <0xc9>
+ T<endp>,                                                   <0xc3>
 
-p2  proc a1:ptr, a2:ptr
-    mov rax,a1
-    mov rax,a2
-    ret
-    endp
+ T<p3 proc a1:ptr, a2:ptr, a3:ptr>,                         <0x48, 0x89, 0x4c, 0x24, 0x08, 0x48, 0x89, 0x54, 0x24, 0x10, 0x4c, 0x89, 0x44, 0x24, 0x18, 0x55, 0x48, 0x8b, 0xec>
+ T<mov rax,a1>,                                             <0x48, 0x8b, 0x45, 0x10>
+ T<mov rax,a2>,                                             <0x48, 0x8b, 0x45, 0x18>
+ T<mov rax,a3>,                                             <0x48, 0x8b, 0x45, 0x20>
+ T<ret>,                                                    <0xc9>
+ T<endp>,                                                   <0xc3>
 
-p3  proc a1:ptr, a2:ptr, a3:ptr
-    mov rax,a1
-    mov rax,a2
-    mov rax,a3
-    ret
-    endp
+ T<p4 proc a1:ptr, a2:ptr, a3:ptr, a4:ptr>,                 <0x48, 0x89, 0x4c, 0x24, 0x08, 0x48, 0x89, 0x54, 0x24, 0x10, 0x4c, 0x89, 0x44, 0x24, 0x18, 0x4c, 0x89, 0x4c, 0x24, 0x20, 0x55, 0x48, 0x8b, 0xec>
+ T<mov rax,a1>,                                             <0x48, 0x8b, 0x45, 0x10>
+ T<mov rax,a2>,                                             <0x48, 0x8b, 0x45, 0x18>
+ T<mov rax,a3>,                                             <0x48, 0x8b, 0x45, 0x20>
+ T<mov rax,a4>,                                             <0x48, 0x8b, 0x45, 0x28>
+ T<ret>,                                                    <0xc9>
+ T<endp>,                                                   <0xc3>
 
-p4  proc a1:ptr, a2:ptr, a3:ptr, a4:ptr
-    mov rax,a1
-    mov rax,a2
-    mov rax,a3
-    mov rax,a4
-    ret
-    endp
+ T<p5 proc a1:ptr, a2:ptr, a3:ptr, a4:ptr, a5:ptr>,         <0x4c, 0x89, 0x4c, 0x24, 0x20, 0x55, 0x48, 0x8b, 0xec>
+ T<mov rax,a4>,                                             <0x48, 0x8b, 0x45, 0x28>
+ T<mov rax,a5>,                                             <0x48, 0x8b, 0x45, 0x30>
+ T<ret>,                                                    <0xc9>
+ T<endp>,                                                   <0xc3>
 
-p5  proc a1:ptr, a2:ptr, a3:ptr, a4:ptr, a5:ptr
-    mov rax,a4
-    mov rax,a5
-    ret
-    endp
+ T<p6 proc a1:ptr, a2:ptr, a3:ptr, a4:ptr, a5:ptr, a6:ptr>, <0x4c, 0x89, 0x4c, 0x24, 0x20, 0x55, 0x48, 0x8b, 0xec>
+ T<mov rax,a4>,                                             <0x48, 0x8b, 0x45, 0x28>
+ T<mov rax,a5>,                                             <0x48, 0x8b, 0x45, 0x30>
+ T<mov rax,a6>,                                             <0x48, 0x8b, 0x45, 0x38>
+ T<ret>,                                                    <0xc9>
+ T<endp>,                                                   <0xc3>
 
-p6  proc a1:ptr, a2:ptr, a3:ptr, a4:ptr, a5:ptr, a6:ptr
-    mov rax,a4
-    mov rax,a5
-    mov rax,a6
-    ret
-    endp
-
-p7  proc a1:ptr, a2:vararg
-    ret
-    endp
-
-    end
+ T<p7 proc a1:ptr, a2:vararg>,                              <0x48, 0x89, 0x54, 0x24, 0x10, 0x4c, 0x89, 0x44, 0x24, 0x18, 0x4c, 0x89, 0x4c, 0x24, 0x20, 0x55, 0x48, 0x8b, 0xec>
+ T<ret>,                                                    <0xc9>
+ T<endp>,                                                   <0xc3>
+end

@@ -1,8 +1,6 @@
-
 ; v2.31.08 proto and macros
 
-    option win64:auto
-    option casemap:none
+option casemap:none, win64:auto
 
 foo proto :word, :byte, :real4
 
@@ -12,11 +10,20 @@ foo macro  a, b, c ; cx, dl, xmm2
     exitm<movss xmm0,c>
     endm
 
-    .code
-
-main proc
-    foo(1,2,3.0)
-    ret
-    endp
-
-    end
+T macro S, B
+ ifdef BIN
+  db B
+ else
+  S
+ endif
+ endm
+ifdef BIN
+.const
+ dd 0X40400000
+endif
+.code
+ T<main proc>,      <0xf3, 0x0f, 0x10, 0x15, 0x18, 0x00, 0x00, 0x00>
+ T<foo(1,2,3.0)>,   <0xba, 0x02, 0x00, 0x00, 0x00, 0xb9, 0x01, 0x00, 0x00, 0x00, 0x66, 0x8b, 0xc1, 0x8a, 0xc2, 0xf3, 0x0f, 0x10>
+ T<ret>,            <0xc2>
+ T<endp>,           <0xc3>
+end

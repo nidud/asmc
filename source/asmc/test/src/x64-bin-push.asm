@@ -1,70 +1,58 @@
-
 ;--- PUSH in 64-bit code
 
+T macro S, B
+ ifdef BIN
+  db B
+ else
+  S
+ endif
+ endm
 .data
-
-vsq label sqword
-vq	dq 0
-vd	dd 0
-vw	dw 0
-vb	db 0
-
+ vsq label sqword
+ vq dq 0
+ vd dd 0
+ vw dw 0
+ vb db 0
 .code
+ ;--- register operands
+ T<push ax>,            <0x66, 0x50>
+ T<push r8w>,           <0x66, 0x41, 0x50>
+ T<push rax>,           <0x50>
+ T<push r8>,            <0x41, 0x50>
+ T<push fs>,            <0x0f, 0xa0>
+ T<push gs>,            <0x0f, 0xa8>
+ ;--- direct memory
+ T<push [vw]>,          <0x66, 0xff, 0x35, 0x79, 0x00, 0x00, 0x00>
+ T<push [vq]>,          <0xff, 0x35, 0x67, 0x00, 0x00, 0x00>
+ T<push [vsq]>,         <0xff, 0x35, 0x61, 0x00, 0x00, 0x00>
+ ;--- indirect memory
+ define W <word ptr>
+ define Q <qword ptr>
+ T<push [ebx]>,         <0x67, 0xff, 0x33>
+ T<push [r8d]>,         <0x67, 0x41, 0xff, 0x30>
+ T<push [rbx]>,         <0xff, 0x33>
+ T<push [r8]>,          <0x41, 0xff, 0x30>
+ T<push W[ebx]>,        <0x67, 0x66, 0xff, 0x33>
+ T<push W[r8d]>,        <0x67, 0x66, 0x41, 0xff, 0x30>
+ T<push W[rbx]>,        <0x66, 0xff, 0x33>
+ T<push W[r8]>,         <0x66, 0x41, 0xff, 0x30>
+ T<push Q[ebx]>,        <0x67, 0xff, 0x33>
+ T<push Q[r8d]>,        <0x67, 0x41, 0xff, 0x30>
+ T<push Q[rbx]>,        <0xff, 0x33>
+ T<push Q[r8]>,         <0x41, 0xff, 0x30>
 
-main proc
-
-;--- register operands
-
-	push ax
-	push r8w
-;	push eax
-;	push r8d
-	push rax
-	push r8
-	push fs
-	push gs
-
-;--- direct memory
-
-	push [vw]
-;	push [vd]
-	push [vq]
-	push [vsq]
-
-;--- indirect memory
-
-	push [ebx]
-	push [r8d]
-	push [rbx]
-	push [r8]
-	push word ptr [ebx]
-	push word ptr [r8d]
-	push word ptr [rbx]
-	push word ptr [r8]
-	push qword ptr [ebx]
-	push qword ptr [r8d]
-	push qword ptr [rbx]
-	push qword ptr [r8]
-
-	push [ebx+r8d*2]
-	push [r8d+r9d*4]
-	push [rbx+r9+1]
-	push [r8+r10+15]
-
-;--- immediate operand
-
-	push 1
-	push 7FFFFFFFh
-	push 80000000h
-	push 0FFFFFFFEh
-	push -1
-	push -32768
-
-;--- special
-
-	pushf
-	pushfq
-
-main endp
-
-	END
+ T<push [ebx+r8d*2]>,   <0x67, 0x42, 0xff, 0x34, 0x43>
+ T<push [r8d+r9d*4]>,   <0x67, 0x43, 0xff, 0x34, 0x88>
+ T<push [rbx+r9+1]>,    <0x42, 0xff, 0x74, 0x0b, 0x01>
+ T<push [r8+r10+15]>,   <0x43, 0xff, 0x74, 0x10, 0x0f>
+ ;--- immediate operand
+ T<push 1>,             <0x6a, 0x01>
+ T<push 0x7fffffff>,    <0x68, 0xff, 0xff, 0xff, 0x7f>
+ T<push 0x80000000>,    <0x68, 0x00, 0x00, 0x00, 0x80>
+ T<push 0xfffffffe>,    <0x6a, 0xfe>
+ T<push -1>,            <0x6a, 0xff>
+ T<push -32768>,        <0x68, 0x00, 0x80, 0xff, 0xff>
+ ;--- special
+ T<pushf>,              <0x66, 0x9c>
+ T<pushfq>,             <0x9c>
+end

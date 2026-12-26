@@ -60,7 +60,7 @@ ROUND_DOUBLE_TO_LONG macro x
  assume class:rcx
 
 CDrawingObject::CDrawingObject proc
-    .if @ComAlloc(CDrawingObject)
+    .if ::new(CDrawingObject)
         mov rcx,rax
         mov s_colors[0x00],RGB(0, 0, 0)     ;; black
         mov s_colors[0x04],RGB(255, 255, 0) ;; yellow
@@ -72,7 +72,7 @@ CDrawingObject::CDrawingObject proc
     endp
 
 CDrawingObject::Release proc
-    free(rcx)
+    ::delete(rcx)
     ret
     endp
 
@@ -250,7 +250,7 @@ CDrawingObject::Rotate proc dAngle:double, iOx:long_t, iOy:long_t
 
 CMyGestureEngine::CMyGestureEngine proc uses rsi pcRect:ptr CDrawingObject
     ldr rsi,pcRect
-    mov rbx,@ComAlloc(CMyGestureEngine)
+    mov rbx,::new(CMyGestureEngine)
     .if ( rax )
         mov _pcRect,CDrawingObject()
         .if ( rsi )
@@ -265,7 +265,7 @@ CMyGestureEngine::Release proc
     .if ( _pcRect )
         _pcRect.Release()
     .endif
-    free(rbx)
+    ::delete(rbx)
     ret
     endp
 

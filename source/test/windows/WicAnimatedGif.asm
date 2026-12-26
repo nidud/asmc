@@ -131,8 +131,7 @@ define DELAY_TIMER_ID 1  ; Global ID for the timer, only one timer is used
 ;
 
 DemoApp::DemoApp proc
-    @ComAlloc(DemoApp)
-    ret
+    .return( ::new(DemoApp) )
     endp
 
     assume class:rbx
@@ -152,7 +151,7 @@ DemoApp::Release proc
     SafeRelease(m_pSavedFrame)
     SafeRelease(m_pIWICFactory)
     SafeRelease(m_pDecoder)
-    free(rbx)
+    ::delete(rbx)
     ret
     endp
 

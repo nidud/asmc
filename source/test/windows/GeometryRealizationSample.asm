@@ -231,7 +231,7 @@ IUnknown::QueryInterface proc iid:REFIID, ppvObject:ptr ptr
 ; -- Class RingBuffer --
 
 RingBuffer::Release proc
-    free(rbx)
+    ::delete(rbx)
     ret
     endp
 
@@ -285,8 +285,7 @@ RingBuffer::Reset proc
 
 
 RingBuffer::RingBuffer proc
-    @ComAlloc(RingBuffer)
-    ret
+    .return( ::new(RingBuffer) )
     endp
 
 
@@ -1068,14 +1067,14 @@ GeometryRealizationFactory::AddRef proc
 GeometryRealizationFactory::Release proc
     .if !InterlockedDecrement(&m_cRef)
         SafeRelease(m_pRT)
-        free(rbx)
+        ::delete(rbx)
     .endif
     ret
     endp
 
 
 GeometryRealizationFactory::GeometryRealizationFactory proc
-    .if @ComAlloc(GeometryRealizationFactory)
+    .if ::new(GeometryRealizationFactory)
         inc [rax].GeometryRealizationFactory.m_cRef
     .endif
     ret
@@ -1099,14 +1098,14 @@ GeometryRealization::Release proc
         SafeRelease(m_pGeometry)
         SafeRelease(m_pStrokeStyle)
         SafeRelease(m_pRT)
-        free(rbx)
+        ::delete(rbx)
     .endif
     ret
     endp
 
 
 GeometryRealization::GeometryRealization proc
-    .if @ComAlloc(GeometryRealization)
+    .if ::new(GeometryRealization)
         inc [rax].GeometryRealization.m_cRef
     .endif
     ret
@@ -1936,7 +1935,7 @@ DemoApp::DemoApp proc
 
   local time:LARGE_INTEGER
 
-    mov rbx,@ComAlloc(DemoApp)
+    mov rbx,::new(DemoApp)
     mov m_times,RingBuffer()
     mov m_updateRealization,TRUE
     mov m_autoGeometryRegen,TRUE

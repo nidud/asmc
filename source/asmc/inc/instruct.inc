@@ -938,14 +938,15 @@ insa(MASKMOVQ,   maskmovq,   1, OpCls( MMX, MMX, NONE ), F_0F,   1, no_WDS, 0xF7
 
 ; Masm (ML64) uses MOVD if a 64-bit register is src,dst. Intel docs prefer MOVQ
 
-insa(MOVD, movd,     1, OpCls( XMM, XMM,     NONE ), F_F30F, 1, no_WDS, 0x7E, 0x00, P_SSE2, 0, 0, 0, T1S )
-insa(MOVD, 1,        0, OpCls( XMM, RMGT16,  NONE ), F_660F, 1, no_WDS, 0x6E, 0x00, P_SSE2, 0, 0, 0, T1S )
-insa(MOVD, 2,        0, OpCls( RMGT16, XMM,  NONE ), F_660F, 0, no_WDS, 0x7E, 0x00, P_SSE2, 0, 0, 0, T1S )
-insa(MOVD, 3,        0, OpCls( MMX, RMGT16,  NONE ), F_0F,   1, no_WDS, 0x6E, 0x00, P_MMX,  0, 0, 0, 0 )
-insa(MOVD, 4,        0, OpCls( RMGT16, MMX,  NONE ), F_0F,   0, no_WDS, 0x7E, 0x00, P_MMX,  0, 0, 0, 0 )
+insa(MOVD, movd,     1, OpCls( XMM, XMM,     NONE ), F_F30F, 1, no_WDS, 0x7E, 0x00, P_AVX10, 0, 0, 0, T1S )
+insa(MOVD, 1,        0, OpCls( XMM, XMM,     NONE ), F_660F, 0, no_WDS, 0xD6, 0x00, P_AVX10, 0, 0, 0, T1S ) ; SWAP
+insa(MOVD, 2,        0, OpCls( XMM, RMGT16,  NONE ), F_660F, 1, no_WDS, 0x6E, 0x00, P_SSE2,  0, 0, 0, T1S )
+insa(MOVD, 3,        0, OpCls( RMGT16, XMM,  NONE ), F_660F, 0, no_WDS, 0x7E, 0x00, P_SSE2,  0, 0, 0, T1S )
+insa(MOVD, 4,        0, OpCls( MMX, RMGT16,  NONE ), F_0F,   1, no_WDS, 0x6E, 0x00, P_MMX,   0, 0, 0, 0 )
+insa(MOVD, 5,        0, OpCls( RMGT16, MMX,  NONE ), F_0F,   0, no_WDS, 0x7E, 0x00, P_MMX,   0, 0, 0, 0 )
 
-insa(MOVQ, movq,     1, OpCls( XMM, XMM_M64, NONE ), F_F30F, 1, no_WDS, 0x7E, 0x00, P_SSE2, 0, 0, 0, 0 )
-insa(MOVQ, 1,        0, OpCls( M64, XMM,     NONE ), F_660F, 0, no_WDS, 0xD6, 0x00, P_SSE2, 0, 0, 0, 0 )
+insa(MOVQ, movq,     1, OpCls( XMM, XMM_M64, NONE ), F_F30F, 1, no_WDS, 0x7E, 0x00, P_SSE2, 0, 0, 0, W1 or T1S )
+insa(MOVQ, 1,        0, OpCls( M64, XMM,     NONE ), F_660F, 0, no_WDS, 0xD6, 0x00, P_SSE2, 0, 0, 0, W1 or T1S )
 insa(MOVQ, 2,        0, OpCls( XMM, R64_M64, NONE ), F_660F, 1, no_WDS, 0x6E, 0x00, P_AVX,  0, 0, 0, W1 or T1S )
 insa(MOVQ, 3,        0, OpCls( RMGT16, XMM,  NONE ), F_660F, 0, no_WDS, 0x7E, 0x00, P_AVX,  0, 0, 0, W1 or T1S )
 insa(MOVQ, 4,        0, OpCls( MMX, MMX_M64, NONE ), F_0F,   1, no_WDS, 0x6F, 0x00, P_MMX,  0, 0, 0, 0 )
@@ -1631,7 +1632,7 @@ avxins(ADDSUBPD,  VADDSUBPD,  vaddsubpd,  0x08, 0x41 )
 avxins(ADDSUBPS,  VADDSUBPS,  vaddsubps,  0x08, 0x41 )
 avxins(BLENDPD,   VBLENDPD,   vblendpd,   0x08, 0x41 ) ; /ib
 avxins(BLENDPS,   VBLENDPS,   vblendps,   0x08, 0x41 ) ; /ib
-avxins(DPPD,      VDPPD,      vdppd,      0x08, 0x40 )  ; /ib
+avxins(DPPD,      VDPPD,      vdppd,      0x08, 0x40 ) ; /ib
 avxins(DPPS,      VDPPS,      vdpps,      0x08, 0x41 ) ; /ib
 avxins(EXTRACTPS, VEXTRACTPS, vextractps, 0x08, 0x42 ) ; /ib, format: reg|mem32, xmm|ymm, i8
 avxins(HADDPD,    VHADDPD,    vhaddpd,    0x08, 0x41 )
@@ -1644,8 +1645,9 @@ avxins(LDMXCSR,   VLDMXCSR,   vldmxcsr,   0x08, 0x00 ) ; LZ, format: mem32
 avxins(STMXCSR,   VSTMXCSR,   vstmxcsr,   0x08, 0x00 ) ; LZ, format: mem32
 
 avxins(MASKMOVDQU, VMASKMOVDQU, vmaskmovdqu, 0x08, 0x42 )
-avxins(MOVD,       VMOVD,       vmovd,       0x08, 0x42 ) ; WIG in 32-bit
-avxins(MOVQ,       VMOVQ,       vmovq,       0x48, 0x82 ) ; SWAP ?
+
+avxins(MOVD,       VMOVD,       vmovd,       0x08, 0x02 ) ; WIG in 32-bit
+avxins(MOVQ,       VMOVQ,       vmovq,       0x48, 0x82 ) ; SWAP
 avxins(MOVAPD,     VMOVAPD,     vmovapd,     0x48, 0x43 ) ; SWAP
 avxins(MOVAPS,     VMOVAPS,     vmovaps,     0x48, 0x43 ) ; SWAP
 avxins(MOVDQA,     VMOVDQA,     vmovdqa,     0x48, 0x43 ) ; SWAP
@@ -2676,9 +2678,11 @@ insa(VMINPH,         vminph,         1, OpCls( XMM, XMM_M128_M16,     NONE ), F_
 insa(VMINSH,         vminsh,         1, OpCls( XMM, XMM_M16,          NONE ), F_F3MAP5, 1, 2, 0x5D, 0x00, P_F16C, 0x00, 0x10, 0x21, MR or ZR or SA or LLIG or T1S )
 insa(VMOVSH,         vmovsh,         1, OpCls( XMM, XMM_M16,          NONE ), F_F3MAP5, 1, 2, 0x10, 0x00, P_F16C, 0x00, 0x10, 0x32, MR or ZR or LLIG or T1S )
 insa(VMOVSH,         1,              0, OpCls( XMM_M16, XMM,          NONE ), F_F3MAP5, 0, 2, 0x11, 0x00, P_F16C, 0x00, 0x10, 0x00, MR or ZR or LLIG or T1S )
+
 insa(VMOVW,          vmovw,          1, OpCls( XMM, RMGT8,            NONE ), F_66MAP5, 1, 2, 0x6E, 0x00, P_F16C, 0x00, 0x10, 0x23, WIG or T1S )
 insa(VMOVW,          1,              0, OpCls( RMGT8, XMM,            NONE ), F_66MAP5, 0, 2, 0x7E, 0x00, P_F16C, 0x00, 0x10, 0x00, WIG or T1S )
 insa(VMOVW,          2,              0, OpCls( XMM, XMM,              NONE ), F_F3MAP5, 1, 2, 0x6E, 0x00, P_F16C, 0x00, 0x10, 0x00, WIG or T1S )
+insa(VMOVW,          3,              0, OpCls( XMM, XMM,              NONE ), F_F3MAP5, 0, 2, 0x7E, 0x00, P_F16C, 0x00, 0x10, 0x00, WIG or T1S ) ; SWAP
 insa(VMULPH,         vmulph,         1, OpCls( XMM, XMM_M128_M16,     NONE ), F_NPMAP5, 1, 2, 0x59, 0x00, P_F16C, 0x00, 0x10, 0x21, MR or ZR or EZ or BC or FV )
 insa(VMULSH,         vmulsh,         1, OpCls( XMM, XMM_M16,          NONE ), F_F3MAP5, 1, 2, 0x59, 0x00, P_F16C, 0x00, 0x10, 0x21, MR or ZR or ER or LLIG or T1S )
 insa(VRCPPH,         vrcpph,         1, OpCls( XMM, XMM_M128_M16,     NONE ), F_66MAP6, 1, 2, 0x4C, 0x00, P_F16C, 0x00, 0x10, 0x23, MR or ZR or EZ or BC or FV )

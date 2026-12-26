@@ -1,9 +1,6 @@
-; MEM2MEM.ASM--
 ;
 ; v2.30.01 memory,memory operands
 ;
-
-.code
 
 s struct
 b db ?
@@ -28,6 +25,24 @@ s64 struct
 b db 64 dup(?)
 s64 ends
 
+s1 struct
+o oword ?
+s1 ends
+
+.data
+ r1 = 1.4142135623730951454746218587388
+ r2 = 0.0000000000000000966729331345291
+ r real16 r1 - r2
+ ;  = 1.4142131471660089242773689984252 - old
+ ;  = 1.4142135623730950488016887242097 - new
+
+ d_p ptr ?
+ d_b db ?
+ d_d dd ?
+ d_q dq ?
+
+.code
+
 foo proc p:ptr
   local q:ptr
   local b:byte
@@ -38,6 +53,7 @@ foo proc p:ptr
   local z16:s16
   local z32:s32
   local z64:s64
+  local t:s1
 
     cmp b,c.b
     test [rdi+rdx],[rsi+rax*2]
@@ -91,8 +107,33 @@ foo proc p:ptr
     mov z64,z16 ; mov 16
     mov z64,z3  ; mov 3
 
-    ret
+    ; 2.31.50 - quadmath
 
-foo endp
+    mov t,[rcx] ; ok
+    mov [rcx],t ; failed -- moved one byte
+
+    ; 2.33.13 - mov p, &..
+
+    mov d_p,&d_b
+    mov d_p,&w
+    mov d_p,&d_d
+    mov d_p,&d_q
+    mov d_p,&d_p
+    mov d_d,&d_p
+
+    ; 2.33.67 - type ptr
+
+    mov [rcx],byte ptr t
+    mov [rcx],word ptr t
+    mov [rcx],dword ptr t
+    mov [rcx],qword ptr t
+
+    mov [rcx],byte ptr t.o
+    mov [rcx],word ptr t.o
+    mov [rcx],dword ptr t.o
+    mov [rcx],qword ptr t.o
+
+    ret
+    endp
 
     end

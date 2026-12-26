@@ -1,8 +1,7 @@
 
-    ; 2.32.19 - ptr type
+; v2.32.19 - ptr type
 
-    option casemap:none
-    option win64:auto
+option casemap:none, win64:auto
 
 t typedef ptr real16
 
@@ -17,11 +16,14 @@ p7 ptr t ?
 p8 ptr t 10 dup(?)
 s1 ends
 
-    .code
-
-foo proc
-    mov eax,sizeof(s1)
-    ret
-    endp
-
-    end
+T macro S, B
+ ifdef BIN
+  db B
+ else
+  S
+ endif
+ endm
+.code
+ T<mov eax,sizeof(s1)>, <0xb8, 0x28, 0x01, 0x00, 0x00>
+ T<ret>,                <0xc3>
+end

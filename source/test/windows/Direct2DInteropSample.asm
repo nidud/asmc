@@ -51,8 +51,7 @@ endif
 .code
 
 DemoApp::DemoApp proc
-    @ComAlloc(DemoApp)
-    ret
+    .return( ::new(DemoApp) )
     endp
 
     assume class:rbx

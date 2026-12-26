@@ -466,7 +466,7 @@ CApplication::CreateApplicationWindow proc
 ; Provides the entry point to the application
 
 CApplication::CApplication proc instance:HINSTANCE
-    mov rbx,@ComAlloc(CApplication)
+    mov rbx,::new(CApplication)
     mov rcx,instance
     mov m_hInstance,rcx
     mov m_width,900

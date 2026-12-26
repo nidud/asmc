@@ -110,8 +110,7 @@ endif
 ; -- Bounce Class --
 
 Bounce::Bounce proc
-    @ComAlloc(Bounce)
-    ret
+    .return( ::new(Bounce) )
     endp
 
 
@@ -120,7 +119,7 @@ Bounce::Release proc
         SafeRelease(m_brush)
         mov rcx,rbx
         mov rbx,m_next
-        free(rcx)
+        ::delete(rcx)
     .endw
     ret
     endp
@@ -995,7 +994,7 @@ CApplication::Release proc
     SafeRelease(m_pRT)
     SafeRelease(m_pDWriteFactory)
     SafeRelease(m_pD2DFactory)
-    free(rbx)
+    ::delete(rbx)
     ret
     endp
 
@@ -1005,7 +1004,7 @@ CApplication::Release proc
 ; Provides the entry point to the application
 
 CApplication::CApplication proc hInstance:HINSTANCE
-    .if @ComAlloc(CApplication)
+    .if ::new(CApplication)
         mov rcx,hInstance
         mov [rax].CApplication.m_hInstance,rcx
         mov [rax].CApplication.m_timer,30

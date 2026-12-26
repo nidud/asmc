@@ -98,8 +98,7 @@ GetValidCounterNames    proto private
     .code
 
 WString::WString proc
-    @ComAlloc(WString)
-    ret
+    .return( ::new(WString) )
     endp
 
     assume class:rbx
@@ -148,12 +147,11 @@ WString::push_back proc uses rdi string:PCTSTR
     endp
 
 Log::Log proc
-    @ComAlloc(Log)
-    ret
+    .return( ::new(Log) )
     endp
 
 Log::Release proc
-    free(rbx)
+    ::delete(rbx)
     ret
     endp
 
@@ -199,15 +197,15 @@ Log::size proc
 
 
 CounterInfo::CounterInfo proc
-    mov rbx,@ComAlloc(CounterInfo)
-    mov logs,@ComAlloc(Log)
+    mov rbx,::new(CounterInfo)
+    mov logs,::new(Log)
     .return( rbx )
     endp
 
 CounterInfo::Release proc
     mov rcx,logs
     [rcx].Log.Release()
-    free(rbx)
+    ::delete(rbx)
     ret
     endp
 
@@ -246,14 +244,14 @@ CounterInfo::push_back proc Counter:PDH_HCOUNTER, Name:PCWSTR
         mov rbx,rax
         mov counterName,Name
         mov counter,Counter
-        mov logs,@ComAlloc(Log)
+        mov logs,::new(Log)
     .endif
     ret
     endp
 
 
 Query::Query proc
-    mov rbx,@ComAlloc(Query)
+    mov rbx,::new(Query)
     mov vciCounters,CounterInfo()
     mov rax,rbx
     ret
@@ -261,7 +259,7 @@ Query::Query proc
 
 Query::Release proc
     vciCounters.Release()
-    free(rbx)
+    ::delete(rbx)
     ret
     endp
 
@@ -526,7 +524,8 @@ OnPaint proc uses rsi rdi rbx hdc:HDC
     mov rsi,g_query
     mov rsi,[rsi].Query.vciCounters
 
-    assume rsi:ptr CounterInfo, rdi:ptr Log
+    assume rsi:ptr CounterInfo
+    assume rdi:ptr Log
     .new prevTime:double
     .new prevValue:double
     .for ( : rsi : rsi = [rsi].next )

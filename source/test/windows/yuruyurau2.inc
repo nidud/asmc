@@ -492,13 +492,13 @@ CApplication::Release proc
     SafeRelease(m_brush)
     SafeRelease(m_pRT)
     SafeRelease(m_pD2DFactory)
-    free(rbx)
+    ::delete(rbx)
     ret
     endp
 
 
 CApplication::CApplication proc hInstance:HINSTANCE
-    .if @ComAlloc(CApplication)
+    .if ::new(CApplication)
         mov rbx,rax
         mov rcx,hInstance
         mov m_hInstance,rcx

@@ -61,7 +61,7 @@ output_opc proc __ccall uses rdi rbx
    .new brccnt:byte
    .new fpfix:byte = FALSE
    .new rmbyte:byte
-   .new do_swap:byte ; short version for VMOV*
+   .new do_swap:byte ; short/next instruction for VMOV*
 
     mov rdi,[rsi].pinstr
 
@@ -170,11 +170,8 @@ output_opc proc __ccall uses rdi rbx
             .if fpfix
                 OutputByte(OP_NOP)
             .endif
-
         .elseif ( fpfix || ecx == AP_FWAIT )
-
             OutputByte(OP_WAIT)
-
         .elseif ( ecx != AP_NO_FWAIT )
 
             ;; implicit FWAIT synchronization for 8087 (CPU 8086/80186)
@@ -335,12 +332,13 @@ output_opc proc __ccall uses rdi rbx
                 mov [rsi].rm_byte,rmbyte
                 inc do_swap
             .else
-                asmerr( 2008, "{swap} not supported" )
+                asmerr( 2068 )
             .endif
         .endif
 
         .if ( [rsi].Prefix.Evex )
             OutputByte(0x62)
+ifndef MASMCOMPAT ; auto-swap
         .elseif ( [rsi].ResW.SWAP && !do_swap )
             mov al,[rsi].Rex
             mov ah,[rsi].rm_byte
@@ -351,6 +349,7 @@ output_opc proc __ccall uses rdi rbx
                 mov [rsi].rm_byte,rmbyte
                 inc do_swap
             .endif
+endif
         .endif
 
         movzx ebx,[rsi].Vex
@@ -874,14 +873,14 @@ output_opc proc __ccall uses rdi rbx
                 asmerr( 2152 )
             .endif
             .if ( [rsi].Modifier.Suppress )
-                .if ( ( ![rdi].Evex.SuppressZ && ![rdi].Evex.Suppress ) ||
-                      ( [rdi].Evex.SuppressZ && ![rsi].Modifier.ZMMUsed ) )
+                .if ( ( ![rdi].Evex.ErSaeZ && ![rdi].Evex.Suppress ) ||
+                      ( [rdi].Evex.ErSaeZ && ![rsi].Modifier.ZMMUsed ) )
                     asmerr( 2024 )
                 .endif
             .endif
             .if ( [rsi].Modifier.Rounding )
-                .if ( ( ![rdi].Evex.RoundingZ && ![rdi].Evex.Rounding ) ||
-                      ( [rdi].Evex.RoundingZ && ![rsi].Modifier.ZMMUsed ) )
+                .if ( ( ![rdi].Evex.ErSaeZ && ![rdi].Evex.Rounding ) ||
+                      ( [rdi].Evex.ErSaeZ && ![rsi].Modifier.ZMMUsed ) )
                     asmerr( 2024 )
                 .endif
             .endif

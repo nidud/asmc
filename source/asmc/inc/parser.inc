@@ -12,44 +12,6 @@ define __PARSER_INC
 include operands.inc
 include fixup.inc
 
-; Flags used for instructions
-; VEX flags is "general" for each instruction
-; EVEX flags is set for all instruction variants
-;
-; EVEX.LZ.NDS.[128,256,512,LLIG].[66,F2,F3].0F/0F3A/0F38.[W0,W1,WIG] opcode [/r] [/ib]
-;
-
-.enum tuple_type {
-    FV = 1,             ; Full Vector / Load+Op (Full Vector Dword/Qword)
-    HV,                 ; Half Vector / Load+Op (Half Vector)
-    FVM,                ; Full Mem / SubDword Convention
-    T1S,                ; Tuple1 Scalar
-    T1F,                ; Tuple1 Fixed 4/8 not affected by EVEX.W
-    T2,                 ; Broadcast (2 elements)
-    T4,                 ; Broadcast (4 elements)
-    T8,                 ; Broadcast (8 elements)
-    HVM,                ; Half Mem / SubQword Convention
-    QVM,                ; QuarterMem
-    OVM,                ; OctMem / SubWord Convention
-    M128,               ; Mem128 / Shift count from memory
-    DDUP,               ; VMOVDDUP
-    T14X,               ; Tuple1_4X
-    FV512,              ; Full Vector, 256 --> 512
-    }
-
-define LZ       0x10    ; VEX.LZ VEX-Encoded GPR instructions
-define VSIB     0x20    ; /vsib Use VSIB memory addressing
-define WIG      0x40    ; W ignored - same bit for VEX and EVEX
-define W1       0x80    ; W set - same bit for VEX and EVEX
-define MR       0x0100  ; Support {k1}
-define BC       0x0200  ; Support /m32bcst /m64bcst {1tox} BCST
-define SA       0x0400  ; Support {sae}
-define ER       0x0800  ; Support {er} ({rx-sae})
-define ZR       0x1000  ; Support {z}
-define SZ       0x2000  ; Support {sae} for ZMM only
-define EZ       0x4000  ; Support {er}  for ZMM only
-define LLIG     0x8000  ; EVEX.L'L Ignored
-
 ; define tokens for SpecialTable (registers, operators, ... )
 
 .enum special_token {
@@ -329,6 +291,45 @@ define VEX_PREFIX 0x1F
     ends
    .ends
 
+; Flags used for instructions
+; VEX flags is "general" for each instruction
+; EVEX flags is set for all instruction variants
+;
+; EVEX.LZ.NDS.[128,256,512,LLIG].[66,F2,F3].0F/0F3A/0F38.[W0,W1,WIG] opcode [/r] [/ib]
+;
+
+.enum tuple_type {
+    FV = 1,             ; Full Vector / Load+Op (Full Vector Dword/Qword)
+    HV,                 ; Half Vector / Load+Op (Half Vector)
+    FVM,                ; Full Mem / SubDword Convention
+    T1S,                ; Tuple1 Scalar
+    T1F,                ; Tuple1 Fixed 4/8 not affected by EVEX.W
+    T2,                 ; Broadcast (2 elements)
+    T4,                 ; Broadcast (4 elements)
+    T8,                 ; Broadcast (8 elements)
+    HVM,                ; Half Mem / SubQword Convention
+    QVM,                ; QuarterMem
+    OVM,                ; OctMem / SubWord Convention
+    M128,               ; Mem128 / Shift count from memory
+    DDUP,               ; VMOVDDUP
+    T14X,               ; Tuple1_4X
+    FV512,              ; Full Vector, 256 --> 512
+    }
+
+define LZ       0x10    ; VEX.LZ VEX-Encoded GPR instructions
+define VSIB     0x20    ; /vsib Use VSIB memory addressing
+define WIG      0x40    ; W ignored - same bit for VEX and EVEX
+define W1       0x80    ; W set - same bit for VEX and EVEX
+define MR       0x0100  ; Support {k1}
+define BC       0x0200  ; Support /m32bcst /m64bcst {1tox} BCST
+define SA       0x0400  ; Support {sae}
+define ER       0x0800  ; Support {er} ({rx-sae})
+define ZR       0x1000  ; Support {z}
+define SZ       0x2000  ; Support {sae} for ZMM only
+define EZ       0x2000  ; Support {er}  for ZMM only
+; ...
+define LLIG     0x8000  ; EVEX.L'L Ignored
+
 .template Instruction
     opclsidx    db ?        ; v2.06: index for opnd_clstab
     byte1_info  db ?        ; flags for 1st byte
@@ -350,8 +351,8 @@ define VEX_PREFIX 0x1F
      Suppress   dw : 1 ?    ; Support {sae} Suppress All Exceptions
      Rounding   dw : 1 ?    ; Support {rx-sae} {er}
      Zeroing    dw : 1 ?    ; Support {z} Zeroing/Merging
-     SuppressZ  dw : 1 ?    ; Support {sae} for ZMM only
-     RoundingZ  dw : 1 ?    ; Support {rx-sae} {er} for ZMM only
+     ErSaeZ     dw : 1 ?    ; Support {sae} / {er} for ZMM only
+     Unused     dw : 1 ?    ; ...
      LIgnored   dw : 1 ?    ; LLIG
     ends
     opcode      db ?        ; opcode byte

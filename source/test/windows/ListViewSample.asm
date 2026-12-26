@@ -169,8 +169,7 @@ wWinMain proc WINAPI hInstance:HINSTANCE, hPrevInstance:HINSTANCE, lpCmdLine:LPW
 
 
 ListViewApp::ListViewApp proc
-    @ComAlloc(ListViewApp)
-    ret
+    .return( ::new(ListViewApp) )
     endp
 
 
@@ -189,7 +188,7 @@ ListViewApp::Release proc
     SafeRelease(m_pBlackBrush)
     SafeRelease(m_pBindContext)
     SafeRelease(m_pBitmapAtlas)
-    free(rbx)
+    ::delete(rbx)
     ret
     endp
 

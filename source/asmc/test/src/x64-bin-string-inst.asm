@@ -1,81 +1,91 @@
+T macro S, B
+ ifdef BIN
+  db B
+ else
+  S
+ endif
+ endm
+.code
 
-	.code
+ define B <byte ptr>
+ define W <word ptr>
+ define D <dword ptr>
+ define Q <qword ptr>
 
-	movsb
-	movsb byte ptr [edi], [esi]
-	movsb byte ptr [rdi], [rsi]
-	movsw
-	movsd
-	movsq qword ptr [edi], [esi]
-	movsq qword ptr [rdi], [rsi]
-	movs byte ptr [edi], [esi]
-	movs byte ptr [rdi], [rsi]
-	movs m08, m08
-	movs m16, m16
-	movs m64, m64
+ T<movsb>,              <0xa4>
+ T<movsb B[edi],[esi]>, <0x67, 0xa4>
+ T<movsb B[rdi],[rsi]>, <0xa4>
+ T<movsw>,              <0x66, 0xa5>
+ T<movsd>,              <0xa5>
+ T<movsq Q[edi],[esi]>, <0x67, 0x48, 0xa5>
+ T<movsq Q[rdi],[rsi]>, <0x48, 0xa5>
+ T<movs B[edi],[esi]>,  <0x67, 0xa4>
+ T<movs B[rdi],[rsi]>,  <0xa4>
+ T<movs m08, m08>,      <0xa4>
+ T<movs m16, m16>,      <0x66, 0xa5>
+ T<movs m64, m64>,      <0x48, 0xa5>
 
-	stosb
-	stosb byte ptr [edi]
-	stosb byte ptr [rdi]
-	stosw
-	stosd
-	stosq
-	stos byte ptr [edi]
-	stos byte ptr [rdi]
-	stos m08
-	stos m16
-	stos m64
+ T<stosb>,              <0xaa>
+ T<stosb B[edi]>,       <0x67, 0xaa>
+ T<stosb B[rdi]>,       <0xaa>
+ T<stosw>,              <0x66, 0xab>
+ T<stosd>,              <0xab>
+ T<stosq>,              <0x48, 0xab>
+ T<stos B[edi]>,        <0x67, 0xaa>
+ T<stos B[rdi]>,        <0xaa>
+ T<stos m08>,           <0xaa>
+ T<stos m16>,           <0x66, 0xab>
+ T<stos m64>,           <0x48, 0xab>
 
-	ins byte  ptr [edi],dx
-	ins word  ptr [edi],dx
-	ins dword ptr [edi],dx
-	ins byte  ptr [rdi],dx
-	ins word  ptr [rdi],dx
-	ins dword ptr [rdi],dx
-	ins m08,dx
-	ins m16,dx
-	ins m32,dx
+ T<ins B[edi],dx>,      <0x67, 0x6c>
+ T<ins W[edi],dx>,      <0x67, 0x66, 0x6d>
+ T<ins D[edi],dx>,      <0x67, 0x6d>
+ T<ins B[rdi],dx>,      <0x6c>
+ T<ins W[rdi],dx>,      <0x66, 0x6d>
+ T<ins D[rdi],dx>,      <0x6d>
+ T<ins m08,dx>,         <0x6c>
+ T<ins m16,dx>,         <0x66, 0x6d>
+ T<ins m32,dx>,         <0x6d>
 
-	insb
-	insw
-	insd
-	insb [edi],dx
-	insw [edi],dx
-	insd [edi],dx
-	insb [rdi],dx
-	insw [rdi],dx
-	insd [rdi],dx
+ T<insb>,               <0x6c>
+ T<insw>,               <0x66, 0x6d>
+ T<insd>,               <0x6d>
+ T<insb [edi],dx>,      <0x67, 0x6c>
+ T<insw [edi],dx>,      <0x67, 0x66, 0x6d>
+ T<insd [edi],dx>,      <0x67, 0x6d>
+ T<insb [rdi],dx>,      <0x6c>
+ T<insw [rdi],dx>,      <0x66, 0x6d>
+ T<insd [rdi],dx>,      <0x6d>
 
-	outs dx, byte  ptr [esi]
-	outs dx, word  ptr [esi]
-	outs dx, dword ptr [esi]
-	outs dx, byte  ptr [rsi]
-	outs dx, word  ptr [rsi]
-	outs dx, dword ptr [rsi]
-	outs dx,m08
-	outs dx,m16
-	outs dx,m32
+ T<outs dx,B[esi]>,     <0x67, 0x6e>
+ T<outs dx,W[esi]>,     <0x67, 0x66, 0x6f>
+ T<outs dx,D[esi]>,     <0x67, 0x6f>
+ T<outs dx,B[rsi]>,     <0x6e>
+ T<outs dx,W[rsi]>,     <0x66, 0x6f>
+ T<outs dx,D[rsi]>,     <0x6f>
+ T<outs dx,m08>,        <0x6e>
+ T<outs dx,m16>,        <0x66, 0x6f>
+ T<outs dx,m32>,        <0x6f>
 
-	outsb
-	outsw
-	outsd
-	outsb dx,[esi]
-	outsw dx,[esi]
-	outsd dx,[esi]
-	outsb dx,[rsi]
-	outsw dx,[rsi]
-	outsd dx,[rsi]
+ T<outsb>,              <0x6e>
+ T<outsw>,              <0x66, 0x6f>
+ T<outsd>,              <0x6f>
+ T<outsb dx,[esi]>,     <0x67, 0x6e>
+ T<outsw dx,[esi]>,     <0x67, 0x66, 0x6f>
+ T<outsd dx,[esi]>,     <0x67, 0x6f>
+ T<outsb dx,[rsi]>,     <0x6e>
+ T<outsw dx,[rsi]>,     <0x66, 0x6f>
+ T<outsd dx,[rsi]>,     <0x6f>
 
-	outsb dx,[esi]
-	outsw dx,[esi]
-	outsd dx,[esi]
-	outsb dx,[rsi]
-	outsw dx,[rsi]
-	outsd dx,[rsi]
+ T<outsb dx,[esi]>,     <0x67, 0x6e>
+ T<outsw dx,[esi]>,     <0x67, 0x66, 0x6f>
+ T<outsd dx,[esi]>,     <0x67, 0x6f>
+ T<outsb dx,[rsi]>,     <0x6e>
+ T<outsw dx,[rsi]>,     <0x66, 0x6f>
+ T<outsd dx,[rsi]>,     <0x6f>
 
-m08 label byte
-m16 label word
-m32 label dword
-m64 label qword
-
-	end
+ m08 label byte
+ m16 label word
+ m32 label dword
+ m64 label qword
+end

@@ -1,8 +1,15 @@
-;
+
 ; v2.27 - bug using real8 0.0 as argument -- asin(0.0)
 ;       - allow movq rax,xmm0
 
-   .code
-    mov  rax,real8 ptr 0.0
-    movq rax,xmm0
-    end
+T macro S, B
+ ifdef BIN
+  db B
+ else
+  S
+ endif
+ endm
+.code
+ T<mov  rax,real8 ptr 0.0>, <0x48, 0xb8, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00>
+ T<movq rax,xmm0>,          <0x66, 0x48, 0x0f, 0x7e, 0xc0>
+end

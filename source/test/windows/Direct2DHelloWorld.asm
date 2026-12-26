@@ -78,8 +78,7 @@ _tWinMain proc WINAPI hInstance:HINSTANCE, hPrevInstance:HINSTANCE, lpCmdLine:LP
 ; Initialize members.
 
 DemoApp::DemoApp proc
-    @ComAlloc(DemoApp)
-    ret
+    .return( ::new(DemoApp) )
     endp
 
 
@@ -181,8 +180,8 @@ DemoApp::Initialize proc
 
 DemoApp::CreateDeviceIndependentResources proc
 
-  .new hr:HRESULT
-  .new pSink:ptr ID2D1GeometrySink = NULL
+   .new hr:HRESULT
+   .new pSink:ptr ID2D1GeometrySink = NULL
 
     ; Create a Direct2D factory.
 

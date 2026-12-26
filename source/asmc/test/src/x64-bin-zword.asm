@@ -1,15 +1,19 @@
-;
+
 ; v2.30.28 -- sizeof(zword)
-;
 
+T macro S, B
+ ifdef BIN
+  db B
+ else
+  S
+ endif
+ endm
 .code
-
-foo proc
-  local z1:zword
-  local z2:zword
-    lea rax,z1
-    lea rcx,z2
-    ret
-    endp
-
-    end
+ T<foo proc>,       <0x55>
+ T<local z1:zword>, <0x48, 0x8b, 0xec>
+ T<local z2:zword>, <0x48, 0x83, 0xc4, 0x80>
+ T<lea rax,z1>,     <0x48, 0x8d, 0x45, 0xc0>
+ T<lea rcx,z2>,     <0x48, 0x8d, 0x4d, 0x80>
+ T<ret>,            <0xc9>
+ T<endp>,           <0xc3>
+end

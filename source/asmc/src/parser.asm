@@ -3027,6 +3027,27 @@ check_size proc __ccall uses rsi rdi rbx CodeInfo:ptr code_info, opndx:expr_t
 
     mov eax,[rsi].token
     .switch eax
+    .case T_VMOVD
+        .if ( ecx == OP_XMM && edx == OP_XMM )
+            ;
+            ; no VEX encoding for XMM,XMM
+            ;
+            .if ( [rsi].Prefix & 7 || MODULE.avxencoding & NO_EVEX )
+                mov rc,asmerr( 2070 )
+            .endif
+            mov [rsi].Prefix.Evex,1
+        .endif
+        jmp def_check
+
+    .case T_VPEXTRD ; Masm convert to r32
+    .case T_VPEXTRW
+        .if ( ecx & OP_R64 && [rdi].kind == EXPR_REG )
+            mov [rsi].Rex.W,0
+            or  [rsi].opnd[OPND1].type,OP_R32
+           .endc
+        .endif
+        jmp def_check
+
 ifndef MASMCOMPAT
     .case T_KMOVB ; Masm reject
     .case T_KMOVW ; Masm reject
@@ -3275,8 +3296,11 @@ endif
             .if ( edx == OP_M )
                 or [rsi].opnd[OPNI2].type,OP_M512
             .endif
+            .if ( [rsi].Prefix & 7 || MODULE.avxencoding & NO_EVEX )
+                mov rc,asmerr( 2070 )
+            .endif
         .elseif ( edx == OP_M && ( [rdi+expr].indirect ) )
-            .return asmerr( 2023 )
+            mov rc,asmerr( 2023 )
         .endif
         .endc
 

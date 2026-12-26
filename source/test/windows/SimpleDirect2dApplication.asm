@@ -98,8 +98,7 @@ _tWinMain proc WINAPI hInstance:HINSTANCE, hPrevInstance:HINSTANCE, lpCmdLine:LP
 ;
 
 DemoApp::DemoApp proc
-    @ComAlloc(DemoApp)
-    ret
+    .return( ::new(DemoApp) )
     endp
 
 

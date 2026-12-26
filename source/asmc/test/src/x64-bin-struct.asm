@@ -1,5 +1,5 @@
 
-    ; 2.34.14 - align type..
+; 2.34.14 - align type..
 
 .pragma pack(push, 8)
 
@@ -43,8 +43,15 @@ iPaddedBorderWidth      SDWORD ?
 NONCLIENTMETRICSW       ENDS
 
 .pragma pack(pop)
-.code
-    mov eax,LOGFONTW
-    mov eax,NONCLIENTMETRICSW
-end
 
+T macro S, B
+ ifdef BIN
+  db B
+ else
+  S
+ endif
+ endm
+.code
+ T<mov eax,LOGFONTW>,           <0xb8, 0x5c, 0x00, 0x00, 0x00>
+ T<mov eax,NONCLIENTMETRICSW>,  <0xb8, 0xf8, 0x01, 0x00, 0x00>
+end

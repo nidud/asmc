@@ -1134,7 +1134,7 @@ CApplication::Release proc
 ;; Provides the entry point to the application
 
 CApplication::CApplication proc instance:HINSTANCE
-    mov rbx,@ComAlloc(CApplication)
+    mov rbx,::new(CApplication)
     mov _hinstance,instance
     mov edx,100;_gridSize
     lea eax,[rdx+rdx*2]

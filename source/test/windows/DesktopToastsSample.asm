@@ -155,7 +155,7 @@ NotificationActivationCallback::Release proc
 
 NotificationActivationCallback::NotificationActivationCallback proc app:ptr DesktopToastsApp
     ldr rbx,app
-    .if @ComAlloc(NotificationActivationCallback)
+    .if ::new(NotificationActivationCallback)
         xchg rax,rbx
         mov m_app,rax
         inc m_ref
@@ -212,7 +212,7 @@ ClassFactory::AddRef proc
 
 ClassFactory::Release proc
     .if ( InterlockedDecrement(&m_ref) == 0 )
-        free(rbx)
+        ::delete(rbx)
         xor eax,eax
     .endif
     ret
@@ -221,7 +221,7 @@ ClassFactory::Release proc
 
 ClassFactory::ClassFactory proc app:ptr DesktopToastsApp
     ldr rbx,app
-    .if @ComAlloc(ClassFactory)
+    .if ::new(ClassFactory)
         mov [rax].ClassFactory.m_app,rbx
         mov [rax].ClassFactory.m_ref,1
     .endif
@@ -254,7 +254,7 @@ ToastNotification::AddRef proc
 
 ToastNotification::Release proc
     .if ( InterlockedDecrement(&m_ref) == 0 )
-        free(rbx)
+        ::delete(rbx)
         xor eax,eax
     .endif
     ret
@@ -276,7 +276,7 @@ ToastNotification::IInvoke proc sender:ptr Windows::UI::Notifications::IToastNot
 
 ToastNotification::ToastNotification proc app:ptr DesktopToastsApp
     ldr rbx,app
-    .if @ComAlloc(ToastNotification)
+    .if ::new(ToastNotification)
         mov [rax].ToastNotification.m_app,rbx
         mov [rax].ToastNotification.m_ref,1
     .endif
@@ -309,7 +309,7 @@ ToastDismissed::AddRef proc
 
 ToastDismissed::Release proc
     .if ( InterlockedDecrement(&m_ref) == 0 )
-        free(rbx)
+        ::delete(rbx)
         xor eax,eax
     .endif
     ret
@@ -374,7 +374,7 @@ ToastFailed::AddRef proc
 
 ToastFailed::Release proc
     .if ( InterlockedDecrement(&m_ref) == 0 )
-        free(rbx)
+        ::delete(rbx)
         xor eax,eax
     .endif
     ret
@@ -391,7 +391,7 @@ ToastFailed::IInvoke proc sender:ptr Windows::UI::Notifications::IToastNotificat
 
 ToastFailed::ToastFailed proc app:ptr DesktopToastsApp
     ldr rbx,app
-    .if @ComAlloc(ToastFailed)
+    .if ::new(ToastFailed)
         mov [rax].ToastFailed.m_app,rbx
         mov [rax].ToastFailed.m_ref,1
     .endif
@@ -403,7 +403,7 @@ ToastFailed::ToastFailed proc app:ptr DesktopToastsApp
 
 DesktopToastsApp::Release proc
     UnregisterActivator()
-    free(rbx)
+    ::delete(rbx)
     ret
     endp
 
@@ -915,8 +915,7 @@ DesktopToastsApp::CreateToast proc \
 
 
 DesktopToastsApp::DesktopToastsApp proc
-    @ComAlloc(DesktopToastsApp)
-    ret
+    .return( ::new(DesktopToastsApp) )
     endp
 
 

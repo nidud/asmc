@@ -64,8 +64,7 @@ endif
 ;  Initialize member data
 
 DemoApp::DemoApp proc
-    @ComAlloc(DemoApp)
-    ret
+    .return( ::new(DemoApp) )
     endp
 
 
@@ -74,7 +73,6 @@ DemoApp::DemoApp proc
 ;  Tear down resources
 
 DemoApp::Release proc
-
     SafeRelease(m_pIWICFactory)
     SafeRelease(m_pOriginalBitmapSource)
     DeleteBufferAndBmp()

@@ -26,6 +26,8 @@ The remaining prefixes control how AVX instructions are encoded.
 <tr><td><b>VEX2, {vex2}</b></td><td>Encode an AVX instruction using a 2-byte VEX prefix.</td></tr>
 <tr><td><b>VEX3, {vex3}</b></td><td>Encode an AVX instruction using a 3-byte VEX prefix.</td></tr>
 <tr><td><b>EVEX, {evex}</b></td><td>Encode an AVX instruction using an EVEX prefix.</td></tr>
+<tr><td><b>{load}</b></td><td>Prefer load-form instruction.</td></tr>
+<tr><td><b>{store}</b></td><td>Prefer store-form instruction.</td></tr>
 </table>
 
 ### EVEX

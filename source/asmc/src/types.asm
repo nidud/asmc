@@ -566,19 +566,19 @@ EndstructDirective proc __ccall uses rsi rdi rbx i:int_t, tokenarray:token_t
     ;
     .if ( [rdi].asym.is_vector )
         movzx eax,[rdi].asym.regist[2]
-        mov [rdi].asym.mem_type,GetMemtypeSp(eax)
+        mov al,GetMemtypeSp(eax)
     .else
-        mov eax,[rdi].asym.total_size
-        .switch eax
-        .case 1: mov [rdi].asym.mem_type,MT_BYTE   : .endc
-        .case 2: mov [rdi].asym.mem_type,MT_WORD   : .endc
-        .case 4: mov [rdi].asym.mem_type,MT_DWORD  : .endc
-        .case 6: mov [rdi].asym.mem_type,MT_FWORD  : .endc
-        .case 8: mov [rdi].asym.mem_type,MT_QWORD  : .endc
-        .default
-            mov [rdi].asym.mem_type,MT_EMPTY
+        mov ecx,[rdi].asym.total_size
+        mov al,MT_EMPTY
+        .switch pascal ecx
+        .case 1: mov al,MT_BYTE
+        .case 2: mov al,MT_WORD
+        .case 4: mov al,MT_DWORD
+        .case 6: mov al,MT_FWORD
+        .case 8: mov al,MT_QWORD
         .endsw
     .endif
+    mov [rdi].asym.mem_type,al
 
     ; reset redefine
 

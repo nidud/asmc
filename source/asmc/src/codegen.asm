@@ -323,7 +323,7 @@ output_opc proc __ccall uses rdi rbx
     .if ( [rsi].ResW & RWF_VEX or RWF_EVEX )
 
         mov do_swap,0
-        .if ( [rsi].Prefix.Swap )
+        .if ( [rsi].Encoding.Store )
             mov al,[rsi].rm_byte
             and al,0xC0
             .if ( al == 0xC0 && [rdi].opnd_dir && ![rdi+instr_item].opnd_dir )
@@ -339,7 +339,7 @@ output_opc proc __ccall uses rdi rbx
         .if ( [rsi].Prefix.Evex )
             OutputByte(0x62)
 ifndef MASMCOMPAT ; auto-swap
-        .elseif ( [rsi].ResW.SWAP && !do_swap )
+        .elseif ( [rsi].ResW.SWAP && !do_swap && ![rsi].Encoding.Load )
             mov al,[rsi].Rex
             mov ah,[rsi].rm_byte
             and eax,0xC00B
@@ -1347,6 +1347,9 @@ output_3rd_operand proc
         .case T_PCLMULHQHQDQ
         .case T_VPCLMULHQHQDQ
             mov edx,17
+           .endc
+        .case T_VCMPFALSE_OQSD
+            mov edx,11
            .endc
         .default
             .if ( eax < T_VCMPEQPS )

@@ -1,25 +1,25 @@
-
 ;--- test div [, idiv, mul, neg, not ] - 16-bit
 
-	.286
-	.model small
-	.386
-
-	.data
-
-vb	db 0
-vw	dw 0
-vd	dd 0
-vq	dq 0
-
-	.code
-
-	div cl
-	div cx
-	div ecx
-	div vb
-	div vw
-	div vd
-;	div vq
-
-	end
+.286
+.model small
+.386
+T macro S, B
+ ifdef BIN
+  db B
+ else
+  S
+ endif
+ endm
+.data
+ vb db 0
+ vw dw 0
+ vd dd 0
+ vq dq 0
+.code
+ T<div cl>,  <0xf6, 0xf1>
+ T<div cx>,  <0xf7, 0xf1>
+ T<div ecx>, <0x66, 0xf7, 0xf1>
+ T<div vb>,  <0xf6, 0x36, 0x04, 0x00>
+ T<div vw>,  <0xf7, 0x36, 0x05, 0x00>
+ T<div vd>,  <0x66, 0xf7, 0x36, 0x07, 0x00>
+end

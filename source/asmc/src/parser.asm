@@ -3886,6 +3886,7 @@ endif
 
     mov j,0
     mov CodeInfo.Prefix,0
+    mov CodeInfo.Encoding,0
 
     .if ( MODULE.ComStack )
 
@@ -4091,6 +4092,8 @@ endif
                         mov CodeInfo.Prefix.Evex,1
                         jmp init_prefix
                     .elseif ( eax == ' xev' )
+                        ; should generate REX prefix unconditionally
+                        ; and {vex} should "prefer" REX prefix
                         mov CodeInfo.Prefix.Vex,1
                         jmp init_prefix
                     .elseif ( eax == '2xev' && cl == 0 )
@@ -4137,12 +4140,15 @@ init_prefix:
                 .case '3xev'
                     mov CodeInfo.Prefix.Vex3,1
                     jmp init_prefix
-                .case 'paws'
-                    mov CodeInfo.Prefix.Swap,1
+                .case 'daol'
+                    mov CodeInfo.Encoding.Load,1
                     jmp init_prefix
                 .endsw
             .elseif ( [rbx].stringlen == 3 && eax == 'xev' )
                 mov CodeInfo.Prefix.Vex,1
+                jmp init_prefix
+            .elseif ( [rbx].stringlen == 5 && eax == 'rots' )
+                mov CodeInfo.Encoding.Store,1
                 jmp init_prefix
             .endif
         .endif
@@ -4161,6 +4167,7 @@ init_prefix:
     ; init CodeInfo
 
     mov dl,CodeInfo.Prefix
+    mov dh,CodeInfo.Encoding
     xor eax,eax
     mov ecx,sizeof(CodeInfo) / 4
     lea rdi,CodeInfo
@@ -4170,6 +4177,7 @@ init_prefix:
     mov CodeInfo.mem_type,MT_EMPTY
     mov CodeInfo.Ofssize,MODULE.Ofssize
     mov CodeInfo.Prefix,dl
+    mov CodeInfo.Encoding,dh
 
     ; instruction prefix?
     ;

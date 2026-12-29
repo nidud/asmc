@@ -1,69 +1,70 @@
-
 ;--- dot operator without OPTION OLDSTRUCTS
 
-	.386
-	.model flat
-
-	.code
+.386
+.model flat
 
 S1 struct
-f1	dd ?
+f1 dd ?
 S1 ends
 
-v1 S1 <>
-
-	mov eax, [eax].S1.f1
-	mov eax, [eax+ecx].S1.f1
-	mov eax, [eax+ecx*2].S1.f1
-	mov eax, [eax+v1].f1
-	mov eax, [eax+offset v1].S1.f1  ;type info is lost
-	mov eax, v1[eax].f1
-	mov eax, [v1][eax].f1
-	mov eax, [eax][v1].f1
-	mov eax, [eax][ecx][v1].f1
-	mov eax, [eax][v1.f1]
-	mov eax, [eax+ecx][v1.f1]
-	mov eax, [eax+ecx][v1.S1.f1]
-	mov eax, [eax][ecx][v1.S1.f1]
-	mov eax, [eax][v1.S1.f1][ecx*2]
-	mov eax, [v1.S1.f1][eax][ecx*2]
-	mov eax, [v1][eax][ecx].S1.f1
-	mov eax, [offset v1][eax][ecx].S1.f1
-	mov eax, [S1.f1][eax]
-	mov eax, [S1.f1][eax][ecx]
-	mov eax, [S1.f1][v1]  ;S1 is needed here
-	mov eax, v1.f1[ebx]
-	mov eax, v1.f1[ebx*2]
+T macro S, B
+ ifdef BIN
+  db B
+ else
+  S
+ endif
+ endm
+.code
+ T<v1 S1 <>>,                               <0x00, 0x00, 0x00, 0x00>
+ T<mov eax, [eax].S1.f1>,                   <0x8b, 0x00>
+ T<mov eax, [eax+ecx].S1.f1>,               <0x8b, 0x04, 0x08>
+ T<mov eax, [eax+ecx*2].S1.f1>,             <0x8b, 0x04, 0x48>
+ T<mov eax, [eax+v1].f1>,                   <0x8b, 0x80, 0x00, 0x00, 0x00, 0x00>
+ T<mov eax, [eax+offset v1].S1.f1>,         <0x8b, 0x80, 0x00, 0x00, 0x00, 0x00> ;type info is lost
+ T<mov eax, v1[eax].f1>,                    <0x8b, 0x80, 0x00, 0x00, 0x00, 0x00>
+ T<mov eax, [v1][eax].f1>,                  <0x8b, 0x80, 0x00, 0x00, 0x00, 0x00>
+ T<mov eax, [eax][v1].f1>,                  <0x8b, 0x80, 0x00, 0x00, 0x00, 0x00>
+ T<mov eax, [eax][ecx][v1].f1>,             <0x8b, 0x84, 0x08, 0x00, 0x00, 0x00, 0x00>
+ T<mov eax, [eax][v1.f1]>,                  <0x8b, 0x80, 0x00, 0x00, 0x00, 0x00>
+ T<mov eax, [eax+ecx][v1.f1]>,              <0x8b, 0x84, 0x08, 0x00, 0x00, 0x00, 0x00>
+ T<mov eax, [eax+ecx][v1.S1.f1]>,           <0x8b, 0x84, 0x08, 0x00, 0x00, 0x00, 0x00>
+ T<mov eax, [eax][ecx][v1.S1.f1]>,          <0x8b, 0x84, 0x08, 0x00, 0x00, 0x00, 0x00>
+ T<mov eax, [eax][v1.S1.f1][ecx*2]>,        <0x8b, 0x84, 0x48, 0x00, 0x00, 0x00, 0x00>
+ T<mov eax, [v1.S1.f1][eax][ecx*2]>,        <0x8b, 0x84, 0x48, 0x00, 0x00, 0x00, 0x00>
+ T<mov eax, [v1][eax][ecx].S1.f1>,          <0x8b, 0x84, 0x08, 0x00, 0x00, 0x00, 0x00>
+ T<mov eax, [offset v1][eax][ecx].S1.f1>,   <0x8b, 0x84, 0x08, 0x00, 0x00, 0x00, 0x00>
+ T<mov eax, [S1.f1][eax]>,                  <0x8b, 0x00>
+ T<mov eax, [S1.f1][eax][ecx]>,             <0x8b, 0x04, 0x08>
+ T<mov eax, [S1.f1][v1]>,                   <0xa1, 0x00, 0x00, 0x00, 0x00>
+ T<mov eax, v1.f1[ebx]>,                    <0x8b, 0x83, 0x00, 0x00, 0x00, 0x00>
+ T<mov eax, v1.f1[ebx*2]>,                  <0x8b, 0x04, 0x5d, 0x00, 0x00, 0x00, 0x00>
 
 S2 struct
-	dw ?
-f1	dd ?
+    dw ?
+f1  dd ?
 S2 ends
 
-v2 S2 <>
-
-	mov eax, [eax].S2.f1
-	mov eax, [eax+ecx].S2.f1
-	mov eax, [eax+ecx*2].S2.f1
-	mov eax, [eax+v2].f1
-	mov eax, [eax+offset v2].S2.f1  ;type info is lost
-	mov eax, v2[eax].f1
-	mov eax, [v2][eax].f1
-	mov eax, [eax][v2].f1
-	mov eax, [eax][ecx][v2].f1
-	mov eax, [eax][v2.f1]
-	mov eax, [eax+ecx][v2.f1]
-	mov eax, [eax+ecx][v2.S2.f1]
-	mov eax, [eax][ecx][v2.S2.f1]
-	mov eax, [eax][v2.S2.f1][ecx*2]
-	mov eax, [v2.S2.f1][eax][ecx*2]
-	mov eax, [v2][eax][ecx].S2.f1
-	mov eax, [offset v2][eax][ecx].S2.f1
-	mov eax, [S2.f1][eax]
-	mov eax, [S2.f1][eax][ecx]
-	mov eax, [eax].S2.f1[ecx*4]
-;	mov eax, [S2.f1][v2]  ;this is rejected by both Masm and JWasm
-	mov eax, v2.f1[ebx]
-	mov eax, v2.f1[ebx*2]
-
-	END
+ T<v2 S2 <>>,                               <0x00, 0x00, 0x00, 0x00, 0x00, 0x00>
+ T<mov eax, [eax].S2.f1>,                   <0x8b, 0x40, 0x02>
+ T<mov eax, [eax+ecx].S2.f1>,               <0x8b, 0x44, 0x08, 0x02>
+ T<mov eax, [eax+ecx*2].S2.f1>,             <0x8b, 0x44, 0x48, 0x02>
+ T<mov eax, [eax+v2].f1>,                   <0x8b, 0x80, 0x81, 0x00, 0x00, 0x00>
+ T<mov eax, [eax+offset v2].S2.f1>,         <0x8b, 0x80, 0x81, 0x00, 0x00, 0x00>
+ T<mov eax, v2[eax].f1>,                    <0x8b, 0x80, 0x81, 0x00, 0x00, 0x00>
+ T<mov eax, [v2][eax].f1>,                  <0x8b, 0x80, 0x81, 0x00, 0x00, 0x00>
+ T<mov eax, [eax][v2].f1>,                  <0x8b, 0x80, 0x81, 0x00, 0x00, 0x00>
+ T<mov eax, [eax][ecx][v2].f1>,             <0x8b, 0x84, 0x08, 0x81, 0x00, 0x00, 0x00>
+ T<mov eax, [eax][v2.f1]>,                  <0x8b, 0x80, 0x81, 0x00, 0x00, 0x00>
+ T<mov eax, [eax+ecx][v2.f1]>,              <0x8b, 0x84, 0x08, 0x81, 0x00, 0x00, 0x00>
+ T<mov eax, [eax+ecx][v2.S2.f1]>,           <0x8b, 0x84, 0x08, 0x81, 0x00, 0x00, 0x00>
+ T<mov eax, [eax][ecx][v2.S2.f1]>,          <0x8b, 0x84, 0x08, 0x81, 0x00, 0x00, 0x00>
+ T<mov eax, [eax][v2.S2.f1][ecx*2]>,        <0x8b, 0x84, 0x48, 0x81, 0x00, 0x00, 0x00>
+ T<mov eax, [v2.S2.f1][eax][ecx*2]>,        <0x8b, 0x84, 0x48, 0x81, 0x00, 0x00, 0x00>
+ T<mov eax, [v2][eax][ecx].S2.f1>,          <0x8b, 0x84, 0x08, 0x81, 0x00, 0x00, 0x00>
+ T<mov eax, [offset v2][eax][ecx].S2.f1>,   <0x8b, 0x84, 0x08, 0x81, 0x00, 0x00, 0x00>
+ T<mov eax, [S2.f1][eax]>,                  <0x8b, 0x40, 0x02>
+ T<mov eax, [S2.f1][eax][ecx]>,             <0x8b, 0x44, 0x08, 0x02>
+ T<mov eax, [eax].S2.f1[ecx*4]>,            <0x8b, 0x44, 0x88, 0x02>
+ T<mov eax, v2.f1[ebx]>,                    <0x8b, 0x83, 0x81, 0x00, 0x00, 0x00>
+ T<mov eax, v2.f1[ebx*2]>,                  <0x8b, 0x04, 0x5d, 0x81, 0x00, 0x00, 0x00>
+end

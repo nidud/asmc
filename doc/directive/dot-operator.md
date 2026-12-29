@@ -28,8 +28,8 @@ Bitwise Operators
     .operator ^     xor  - Binary XOR Operator
     .operator ~     not  - Binary Ones Complement Operator
     .operator &~    andn - Binary AND NOT Operator
-    .operator &lt;&lt;    shl  - Binary Left Shift Operator
-    .operator &gt;&gt;    shr  - Binary Right Shift Operator
+    .operator <>    shl  - Binary Left Shift Operator
+    .operator <>    shr  - Binary Right Shift Operator
 ```
 
 Assignment Operators

@@ -2505,6 +2505,8 @@ avxins(VCMPEQSD,   VCMPNEQ_OSSD,   vcmpneq_ossd,   0x88, 0x81 )
 avxins(VCMPEQSD,   VCMPGE_OQSD,    vcmpge_oqsd,    0x88, 0x81 )
 avxins(VCMPEQSD,   VCMPGT_OQSD,    vcmpgt_oqsd,    0x88, 0x81 )
 avxins(VCMPEQSD,   VCMPTRUE_USSD,  vcmptrue_ussd,  0x88, 0x81 )
+; alias VCMPFALSESD
+avxins(VCMPEQSD,   VCMPFALSE_OQSD, vcmpfalse_oqsd, 0x88, 0x81 )
 
 
 ; Pseudo-Op for VPCMP* -- 0, 1, 2, [] 4, 5, 6

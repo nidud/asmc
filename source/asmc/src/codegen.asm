@@ -278,12 +278,13 @@ output_opc proc __ccall uses rdi rbx
         OutputByte( [rcx+rax] )
     .endif
 
+    mov do_swap,0
+
     .if ( [rdi].opnd_dir )
 
         ;; The reg and r/m fields are backwards
 
-        mov al,[rsi].rm_byte
-        mov rmbyte,al
+        mov rmbyte,[rsi].rm_byte
         mov ah,al
         mov dl,al
         and ah,0xc0
@@ -293,63 +294,63 @@ output_opc proc __ccall uses rdi rbx
         and al,0x38
         or  al,dl
         or  al,ah
+        ;
+        ; auto-swap and {store}
+        ;
+        .if ( [rsi].Encoding.Store )
+            .if ( ah == 0xC0 && ![rdi+instr_item].opnd_dir )
+                inc do_swap
+            .endif
+        .elseif ( [rsi].ResW.SWAP && ![rsi].Encoding.Load )
+            .if ( [rsi].ResW & RWF_VEX or RWF_EVEX )
+                .if ( ![rsi].Prefix.Evex )
+                    mov cl,[rsi].Rex
+                    and cl,0x0E
+                    .if ( ah == 0xC0 && cl == 0x04 )
+                        inc do_swap
+                    .endif
+                .endif
+            .elseif ( ah == 0xC0 && ![rdi+instr_item].opnd_dir )
+                mov do_swap,2
+            .endif
+        .endif
+        .if ( do_swap )
+            add rdi,instr_item
+            mov [rsi].pinstr,rdi
+            mov al,rmbyte
+        .endif
         mov [rsi].rm_byte,al
+        .if ( do_swap != 2 )
+            mov al,[rsi].Rex2
+            mov cl,al
+            mov dl,al
+            and cl,0x20
+            and dl,0x40
+            and al,0x10
+            shr dl,2
+            shl al,2
+            or  al,dl
+            or  al,cl
+            mov [rsi].Rex2,al
 
-        mov al,[rsi].Rex2
-        mov cl,al
-        mov dl,al
-        and cl,0x20
-        and dl,0x40
-        and al,0x10
-        shr dl,2
-        shl al,2
-        or  al,dl
-        or  al,cl
-        mov [rsi].Rex2,al
-
-        mov al,[rsi].Rex
-        mov cl,al
-        mov dl,al
-        and cl,0xFA
-        and dl,REX_R
-        shr dl,2
-        and al,REX_B
-        shl al,2
-        or  al,dl
-        or  al,cl
-        mov [rsi].Rex,al
+            mov al,[rsi].Rex
+            mov cl,al
+            mov dl,al
+            and cl,0xFA
+            and dl,REX_R
+            shr dl,2
+            and al,REX_B
+            shl al,2
+            or  al,dl
+            or  al,cl
+            mov [rsi].Rex,al
+        .endif
     .endif
 
     .if ( [rsi].ResW & RWF_VEX or RWF_EVEX )
 
-        mov do_swap,0
-        .if ( [rsi].Encoding.Store )
-            mov al,[rsi].rm_byte
-            and al,0xC0
-            .if ( al == 0xC0 && [rdi].opnd_dir && ![rdi+instr_item].opnd_dir )
-                add rdi,instr_item
-                mov [rsi].pinstr,rdi
-                mov [rsi].rm_byte,rmbyte
-                inc do_swap
-            .else
-                asmerr( 2068 )
-            .endif
-        .endif
-
         .if ( [rsi].Prefix.Evex )
             OutputByte(0x62)
-ifndef MASMCOMPAT ; auto-swap
-        .elseif ( [rsi].ResW.SWAP && !do_swap && ![rsi].Encoding.Load )
-            mov al,[rsi].Rex
-            mov ah,[rsi].rm_byte
-            and eax,0xC00B
-            .if ( eax == 0xC001 )
-                add rdi,instr_item
-                mov [rsi].pinstr,rdi
-                mov [rsi].rm_byte,rmbyte
-                inc do_swap
-            .endif
-endif
         .endif
 
         movzx ebx,[rsi].Vex

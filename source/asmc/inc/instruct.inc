@@ -144,64 +144,72 @@ insa(LOOPNZW, loopnzw, 1, OpCls( I8, NONE,  NONE ), F_16A,  0, no_RM,  0xE0, 0x0
 
 ; arith instructions. Masm v6 encodes operand types R,R differently
 ; (direction bit is NOT set). JWasm does like Masm v8+.
+; --
+; Both are valid encodings: a {load} form (direction bit = 1) and a
+; {store} form (direction bit = 0). GAS (and Masm v6) use {store}.
 
-insa(ADD, add,       1, OpCls( RGT8, I8,    NONE  ), 0,      0, no_WDS, 0x83, 0x00, P_86,  0, 0, 0, 0 )
+ifndef MASMCOMPAT
+define STORE 0x40
+else
+define STORE 0
+endif
+
+insa(ADD, add,       1, OpCls( RGT8, I8,    NONE  ), 0,      0, no_WDS, 0x83, 0x00, P_86,  0, STORE, 0, 0 )
 insa(ADD, 1,         0, OpCls( R,    R_MS,  NONE  ), 0,      1, 0,      0x02, 0x00, P_86,  0, 0, 0, 0 )
+insa(ADD, 2,         0, OpCls( MS,   R,     NONE  ), 0,      0, 0,      0x00, 0x00, P_86,  AP_LOCK, 0, 0, 0 )
 insa(ADD, 3,         0, OpCls( A,    I,     NONE  ), 0,      0, no_RM,  0x04, 0x00, P_86,  0, 0, 0, 0 )
 insa(ADD, 4,         0, OpCls( R,    I,     NONE  ), 0,      0, 0,      0x80, 0x00, P_86,  0, 0, 0, 0 )
-insa(ADD, 6,         0, OpCls( MGT8, I8,    NONE  ), 0,      0, no_WDS, 0x83, 0x00, P_86,  AP_LOCK, 0, 0, 0 )
-insa(ADD, 7,         0, OpCls( MS,   R,     NONE  ), 0,      0, 0,      0x00, 0x00, P_86,  AP_LOCK, 0, 0, 0 )
-insa(ADD, 8,         0, OpCls( MS,   I,     NONE  ), 0,      0, 0,      0x80, 0x00, P_86,  AP_LOCK, 0, 0, 0 )
-insa(OR,  or,        1, OpCls( RGT8, I8,    NONE  ), 0,      0, no_WDS, 0x83, 0x08, P_86,  0, 0, 0, 0 )
+insa(ADD, 5,         0, OpCls( MGT8, I8,    NONE  ), 0,      0, no_WDS, 0x83, 0x00, P_86,  AP_LOCK, 0, 0, 0 )
+insa(ADD, 6,         0, OpCls( MS,   I,     NONE  ), 0,      0, 0,      0x80, 0x00, P_86,  AP_LOCK, 0, 0, 0 )
+insa(OR,  or,        1, OpCls( RGT8, I8,    NONE  ), 0,      0, no_WDS, 0x83, 0x08, P_86,  0, STORE, 0, 0 )
 insa(OR,  1,         0, OpCls( R,    R_MS,  NONE  ), 0,      1, 0,      0x0A, 0x00, P_86,  0, 0, 0, 0 )
+insa(OR,  2,         0, OpCls( MS,   R,     NONE  ), 0,      0, 0,      0x08, 0x00, P_86,  AP_LOCK, 0, 0, 0 )
 insa(OR,  3,         0, OpCls( A,    I,     NONE  ), 0,      0, no_RM,  0x0C, 0x00, P_86,  0, 0, 0, 0 )
 insa(OR,  4,         0, OpCls( R,    I,     NONE  ), 0,      0, 0,      0x80, 0x08, P_86,  0, 0, 0, 0 )
-insa(OR,  6,         0, OpCls( MGT8, I8,    NONE  ), 0,      0, no_WDS, 0x83, 0x08, P_86,  AP_LOCK, 0, 0, 0 )
-insa(OR,  7,         0, OpCls( MS,   R,     NONE  ), 0,      0, 0,      0x08, 0x00, P_86,  AP_LOCK, 0, 0, 0 )
-insa(OR,  8,         0, OpCls( MS,   I,     NONE  ), 0,      0, 0,      0x80, 0x08, P_86,  AP_LOCK, 0, 0, 0 )
-insa(ADC, adc,       1, OpCls( RGT8, I8,    NONE  ), 0,      0, no_WDS, 0x83, 0x10, P_86,  0, 0, 0, 0 )
+insa(OR,  5,         0, OpCls( MGT8, I8,    NONE  ), 0,      0, no_WDS, 0x83, 0x08, P_86,  AP_LOCK, 0, 0, 0 )
+insa(OR,  6,         0, OpCls( MS,   I,     NONE  ), 0,      0, 0,      0x80, 0x08, P_86,  AP_LOCK, 0, 0, 0 )
+insa(ADC, adc,       1, OpCls( RGT8, I8,    NONE  ), 0,      0, no_WDS, 0x83, 0x10, P_86,  0, STORE, 0, 0 )
 insa(ADC, 1,         0, OpCls( R,    R_MS,  NONE  ), 0,      1, 0,      0x12, 0x00, P_86,  0, 0, 0, 0 )
+insa(ADC, 2,         0, OpCls( MS,   R,     NONE  ), 0,      0, 0,      0x10, 0x00, P_86,  AP_LOCK, 0, 0, 0 )
 insa(ADC, 3,         0, OpCls( A,    I,     NONE  ), 0,      0, no_RM,  0x14, 0x00, P_86,  0, 0, 0, 0 )
 insa(ADC, 4,         0, OpCls( R,    I,     NONE  ), 0,      0, 0,      0x80, 0x10, P_86,  0, 0, 0, 0 )
-insa(ADC, 6,         0, OpCls( MGT8, I8,    NONE  ), 0,      0, no_WDS, 0x83, 0x10, P_86,  AP_LOCK, 0, 0, 0 )
-insa(ADC, 7,         0, OpCls( MS,   R,     NONE  ), 0,      0, 0,      0x10, 0x00, P_86,  AP_LOCK, 0, 0, 0 )
-insa(ADC, 8,         0, OpCls( MS,   I,     NONE  ), 0,      0, 0,      0x80, 0x10, P_86,  AP_LOCK, 0, 0, 0 )
-insa(SBB, sbb,       1, OpCls( RGT8, I8,    NONE  ), 0,      0, no_WDS, 0x83, 0x18, P_86,  0, 0, 0, 0 )
+insa(ADC, 5,         0, OpCls( MGT8, I8,    NONE  ), 0,      0, no_WDS, 0x83, 0x10, P_86,  AP_LOCK, 0, 0, 0 )
+insa(ADC, 6,         0, OpCls( MS,   I,     NONE  ), 0,      0, 0,      0x80, 0x10, P_86,  AP_LOCK, 0, 0, 0 )
+insa(SBB, sbb,       1, OpCls( RGT8, I8,    NONE  ), 0,      0, no_WDS, 0x83, 0x18, P_86,  0, STORE, 0, 0 )
 insa(SBB, 1,         0, OpCls( R,    R_MS,  NONE  ), 0,      1, 0,      0x1A, 0x00, P_86,  0, 0, 0, 0 )
+insa(SBB, 2,         0, OpCls( MS,   R,     NONE  ), 0,      0, 0,      0x18, 0x00, P_86,  AP_LOCK, 0, 0, 0 )
 insa(SBB, 3,         0, OpCls( A,    I,     NONE  ), 0,      0, no_RM,  0x1C, 0x00, P_86,  0, 0, 0, 0 )
 insa(SBB, 4,         0, OpCls( R,    I,     NONE  ), 0,      0, 0,      0x80, 0x18, P_86,  0, 0, 0, 0 )
-insa(SBB, 6,         0, OpCls( MGT8, I8,    NONE  ), 0,      0, no_WDS, 0x83, 0x18, P_86,  AP_LOCK, 0, 0, 0 )
-insa(SBB, 7,         0, OpCls( MS,   R,     NONE  ), 0,      0, 0,      0x18, 0x00, P_86,  AP_LOCK, 0, 0, 0 )
-insa(SBB, 8,         0, OpCls( MS,   I,     NONE  ), 0,      0, 0,      0x80, 0x18, P_86,  AP_LOCK, 0, 0, 0 )
-insa(AND, and,       1, OpCls( RGT8, I8,    NONE  ), 0,      0, no_WDS, 0x83, 0x20, P_86,  0, 0, 0, 0 )
+insa(SBB, 5,         0, OpCls( MGT8, I8,    NONE  ), 0,      0, no_WDS, 0x83, 0x18, P_86,  AP_LOCK, 0, 0, 0 )
+insa(SBB, 6,         0, OpCls( MS,   I,     NONE  ), 0,      0, 0,      0x80, 0x18, P_86,  AP_LOCK, 0, 0, 0 )
+insa(AND, and,       1, OpCls( RGT8, I8,    NONE  ), 0,      0, no_WDS, 0x83, 0x20, P_86,  0, STORE, 0, 0 )
 insa(AND, 1,         0, OpCls( R,    R_MS,  NONE  ), 0,      1, 0,      0x22, 0x00, P_86,  0, 0, 0, 0 )
+insa(AND, 2,         0, OpCls( MS,   R,     NONE  ), 0,      0, 0,      0x20, 0x00, P_86,  AP_LOCK, 0, 0, 0 )
 insa(AND, 3,         0, OpCls( A,    I,     NONE  ), 0,      0, no_RM,  0x24, 0x00, P_86,  0, 0, 0, 0 )
 insa(AND, 4,         0, OpCls( R,    I,     NONE  ), 0,      0, 0,      0x80, 0x20, P_86,  0, 0, 0, 0 )
-insa(AND, 6,         0, OpCls( MGT8, I8,    NONE  ), 0,      0, no_WDS, 0x83, 0x20, P_86,  AP_LOCK, 0, 0, 0 )
-insa(AND, 7,         0, OpCls( MS,   R,     NONE  ), 0,      0, 0,      0x20, 0x00, P_86,  AP_LOCK, 0, 0, 0 )
-insa(AND, 8,         0, OpCls( MS,   I,     NONE  ), 0,      0, 0,      0x80, 0x20, P_86,  AP_LOCK, 0, 0, 0 )
-insa(SUB, sub,       1, OpCls( RGT8, I8,    NONE  ), 0,      0, no_WDS, 0x83, 0x28, P_86,  0, 0, 0, 0 )
+insa(AND, 5,         0, OpCls( MGT8, I8,    NONE  ), 0,      0, no_WDS, 0x83, 0x20, P_86,  AP_LOCK, 0, 0, 0 )
+insa(AND, 6,         0, OpCls( MS,   I,     NONE  ), 0,      0, 0,      0x80, 0x20, P_86,  AP_LOCK, 0, 0, 0 )
+insa(SUB, sub,       1, OpCls( RGT8, I8,    NONE  ), 0,      0, no_WDS, 0x83, 0x28, P_86,  0, STORE, 0, 0 )
 insa(SUB, 1,         0, OpCls( R,    R_MS,  NONE  ), 0,      1, 0,      0x2A, 0x00, P_86,  0, 0, 0, 0 )
+insa(SUB, 2,         0, OpCls( MS,   R,     NONE  ), 0,      0, 0,      0x28, 0x00, P_86,  AP_LOCK, 0, 0, 0 )
 insa(SUB, 3,         0, OpCls( A,    I,     NONE  ), 0,      0, no_RM,  0x2C, 0x00, P_86,  0, 0, 0, 0 )
 insa(SUB, 4,         0, OpCls( R,    I,     NONE  ), 0,      0, 0,      0x80, 0x28, P_86,  0, 0, 0, 0 )
-insa(SUB, 6,         0, OpCls( MGT8, I8,    NONE  ), 0,      0, no_WDS, 0x83, 0x28, P_86,  AP_LOCK, 0, 0, 0 )
-insa(SUB, 7,         0, OpCls( MS,   R,     NONE  ), 0,      0, 0,      0x28, 0x00, P_86,  AP_LOCK, 0, 0, 0 )
-insa(SUB, 8,         0, OpCls( MS,   I,     NONE  ), 0,      0, 0,      0x80, 0x28, P_86,  AP_LOCK, 0, 0, 0 )
-insa(XOR, xor,       1, OpCls( RGT8, I8,    NONE  ), 0,      0, no_WDS, 0x83, 0x30, P_86,  0, 0, 0, 0 )
+insa(SUB, 5,         0, OpCls( MGT8, I8,    NONE  ), 0,      0, no_WDS, 0x83, 0x28, P_86,  AP_LOCK, 0, 0, 0 )
+insa(SUB, 6,         0, OpCls( MS,   I,     NONE  ), 0,      0, 0,      0x80, 0x28, P_86,  AP_LOCK, 0, 0, 0 )
+insa(XOR, xor,       1, OpCls( RGT8, I8,    NONE  ), 0,      0, no_WDS, 0x83, 0x30, P_86,  0, STORE, 0, 0 )
 insa(XOR, 1,         0, OpCls( R,    R_MS,  NONE  ), 0,      1, 0,      0x32, 0x00, P_86,  0, 0, 0, 0 )
+insa(XOR, 2,         0, OpCls( MS,   R,     NONE  ), 0,      0, 0,      0x30, 0x00, P_86,  AP_LOCK, 0, 0, 0 )
 insa(XOR, 3,         0, OpCls( A,    I,     NONE  ), 0,      0, no_RM,  0x34, 0x00, P_86,  0, 0, 0, 0 )
 insa(XOR, 4,         0, OpCls( R,    I,     NONE  ), 0,      0, 0,      0x80, 0x30, P_86,  0, 0, 0, 0 )
-insa(XOR, 6,         0, OpCls( MGT8, I8,    NONE  ), 0,      0, no_WDS, 0x83, 0x30, P_86,  AP_LOCK, 0, 0, 0 )
-insa(XOR, 7,         0, OpCls( MS,   R,     NONE  ), 0,      0, 0,      0x30, 0x00, P_86,  AP_LOCK, 0, 0, 0 )
-insa(XOR, 8,         0, OpCls( MS,   I,     NONE  ), 0,      0, 0,      0x80, 0x30, P_86,  AP_LOCK, 0, 0, 0 )
-
-insa(CMP, cmp,       1, OpCls( RGT8, I8,    NONE  ), 0,      0, no_WDS, 0x83, 0x38, P_86,  0, 0, 0, 0 )
+insa(XOR, 5,         0, OpCls( MGT8, I8,    NONE  ), 0,      0, no_WDS, 0x83, 0x30, P_86,  AP_LOCK, 0, 0, 0 )
+insa(XOR, 6,         0, OpCls( MS,   I,     NONE  ), 0,      0, 0,      0x80, 0x30, P_86,  AP_LOCK, 0, 0, 0 )
+insa(CMP, cmp,       1, OpCls( RGT8, I8,    NONE  ), 0,      0, no_WDS, 0x83, 0x38, P_86,  0, STORE, 0, 0 )
 insa(CMP, 1,         0, OpCls( R,    R_MS,  NONE  ), 0,      1, 0,      0x3A, 0x00, P_86,  0, 0, 0, 0 )
+insa(CMP, 2,         0, OpCls( MS,   R,     NONE  ), 0,      0, 0,      0x38, 0x00, P_86,  0, 0, 0, 0 )
 insa(CMP, 3,         0, OpCls( A,    I,     NONE  ), 0,      0, no_RM,  0x3C, 0x00, P_86,  0, 0, 0, 0 )
 insa(CMP, 4,         0, OpCls( R,    I,     NONE  ), 0,      0, 0,      0x80, 0x38, P_86,  0, 0, 0, 0 )
-insa(CMP, 6,         0, OpCls( MGT8, I8,    NONE  ), 0,      0, no_WDS, 0x83, 0x38, P_86,  0, 0, 0, 0 )
-insa(CMP, 7,         0, OpCls( MS,   R,     NONE  ), 0,      0, 0,      0x38, 0x00, P_86,  0, 0, 0, 0 )
-insa(CMP, 8,         0, OpCls( MS,   I,     NONE  ), 0,      0, 0,      0x80, 0x38, P_86,  0, 0, 0, 0 )
+insa(CMP, 5,         0, OpCls( MGT8, I8,    NONE  ), 0,      0, no_WDS, 0x83, 0x38, P_86,  0, 0, 0, 0 )
+insa(CMP, 6,         0, OpCls( MS,   I,     NONE  ), 0,      0, 0,      0x80, 0x38, P_86,  0, 0, 0, 0 )
 
 ; std bitshift instructions
 
@@ -1647,21 +1655,21 @@ avxins(STMXCSR,   VSTMXCSR,   vstmxcsr,   0x08, 0x00 ) ; LZ, format: mem32
 avxins(MASKMOVDQU, VMASKMOVDQU, vmaskmovdqu, 0x08, 0x42 )
 
 avxins(MOVD,       VMOVD,       vmovd,       0x08, 0x02 ) ; WIG in 32-bit
-avxins(MOVQ,       VMOVQ,       vmovq,       0x48, 0x82 ) ; SWAP
-avxins(MOVAPD,     VMOVAPD,     vmovapd,     0x48, 0x43 ) ; SWAP
-avxins(MOVAPS,     VMOVAPS,     vmovaps,     0x48, 0x43 ) ; SWAP
-avxins(MOVDQA,     VMOVDQA,     vmovdqa,     0x48, 0x43 ) ; SWAP
-avxins(MOVDQU,     VMOVDQU,     vmovdqu,     0x48, 0x43 ) ; SWAP
-avxins(MOVUPD,     VMOVUPD,     vmovupd,     0x48, 0xA3 ) ; SWAP
-avxins(MOVUPS,     VMOVUPS,     vmovups,     0x48, 0x43 ) ; SWAP
+avxins(MOVQ,       VMOVQ,       vmovq,       0x08 or STORE, 0x82 ) ; SWAP
+avxins(MOVAPD,     VMOVAPD,     vmovapd,     0x08 or STORE, 0x43 ) ; SWAP
+avxins(MOVAPS,     VMOVAPS,     vmovaps,     0x08 or STORE, 0x43 ) ; SWAP
+avxins(MOVDQA,     VMOVDQA,     vmovdqa,     0x08 or STORE, 0x43 ) ; SWAP
+avxins(MOVDQU,     VMOVDQU,     vmovdqu,     0x08 or STORE, 0x43 ) ; SWAP
+avxins(MOVUPD,     VMOVUPD,     vmovupd,     0x08 or STORE, 0xA3 ) ; SWAP
+avxins(MOVUPS,     VMOVUPS,     vmovups,     0x08 or STORE, 0x43 ) ; SWAP
 avxins(MOVHPD,     VMOVHPD,     vmovhpd,     0x08, 0xB0 )
 avxins(MOVHPS,     VMOVHPS,     vmovhps,     0x08, 0x50 )
 avxins(MOVLPD,     VMOVLPD,     vmovlpd,     0x08, 0xB0 )
 avxins(MOVLPS,     VMOVLPS,     vmovlps,     0x08, 0x50 )
 avxins(MOVHLPS,    VMOVHLPS,    vmovhlps,    0x08, 0x40 )
 avxins(MOVLHPS,    VMOVLHPS,    vmovlhps,    0x08, 0x40 )
-avxins(MOVSD,      VMOVSD,      vmovsd,      0x48, 0x50 ) ; SWAP, special case, see parser.asm
-avxins(MOVSS,      VMOVSS,      vmovss,      0x48, 0x50 ) ; SWAP, LIG, special case, see parser.asm
+avxins(MOVSD,      VMOVSD,      vmovsd,      0x08 or STORE, 0x50 ) ; SWAP, special case, see parser.asm
+avxins(MOVSS,      VMOVSS,      vmovss,      0x08 or STORE, 0x50 ) ; SWAP, LIG, special case, see parser.asm
 avxins(MOVNTDQ,    VMOVNTDQ,    vmovntdq,    0x08, 0x43 )
 avxins(MOVNTPD,    VMOVNTPD,    vmovntpd,    0x08, 0xA3 )
 avxins(MOVNTPS,    VMOVNTPS,    vmovntps,    0x08, 0x43 )

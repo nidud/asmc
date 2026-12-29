@@ -1,8 +1,8 @@
 .text
 .intel_syntax noprefix
-vmovd xmm0,xmm1
+ vmovq xmm6,xmm8
+ {load} vmovq xmm6,xmm8
+ {store} vmovq xmm6,xmm8
 .ifdef __ASMC__
- {swap}vmovd xmm0,xmm1
 .else
- vmovd.s xmm0,xmm1
 .endif

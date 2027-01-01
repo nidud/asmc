@@ -82,6 +82,8 @@ define P_AMX        0x1B ; Advanced Matrix Extensions (2023)
 define P_AVX10      0x1C ; Advanced Vector Extensions 10
 define P_APX        0x1D ;
 
+define P_APX_F      P_64 or P_APX
+
 define P_FPU_MASK   0x20
 define P_CPU_MASK   0x1F
 define P_EXT_ALL    P_APX

@@ -106,6 +106,7 @@ union
   curpc_used	dd : 1 ?	; v2.37.65: label - $
   const_type	dd : 1 ?	; v2.38.05: constant was a type
   const_unary	dd : 1 ?	; v2.41.06: Masm bug: NOT FFFF0000 --> FFFFFFFF0000FFFF --> error
+  ins_modifier	dd : 1 ?	; inst {dfv=...} ...
  ends
 ends
 mem_type	uchar_t ?

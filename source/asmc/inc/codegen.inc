@@ -87,12 +87,14 @@ IS_MEMTYPE_SIZ macro op, siz
     F_32A,          ; 32bit variant, 67h switches
     F_F3,           ; F3 prefix (pause: F3 90)
     F_48,           ; REX.W prefix
+    F_NPMAP4,
     F_NPMAP5,
     F_NPMAP6,
     F_0F = 16,      ; 0F escape
     F_L10FW0,       ; OpMask
     F_0F0F,         ; AMD 3DNow "prefix"
     F_660F,         ; SSEx prefix 1
+    F_66MAP4,
     F_66MAP5,
     F_66MAP6,
     F_L166W0,

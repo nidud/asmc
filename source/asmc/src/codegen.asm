@@ -84,9 +84,15 @@ output_opc proc __ccall uses rdi rbx
         ;; there are 2 exceptions. how to avoid this ugly hack?
 
         mov eax,[rsi].token
-        .if ( eax != T_CRC32 && eax != T_POPCNT )
+        .switch eax
+        .case T_CRC32
+        .case T_POPCNT
+        .case T_LZCNT
+        .case T_TZCNT
+            .endc
+        .default
             mov [rsi].Prefix.Osize,0
-        .endif
+        .endsw
     .endif
 
     ;; Check if CPU, FPU and extensions are within the limits
@@ -249,7 +255,9 @@ output_opc proc __ccall uses rdi rbx
         .case F_F3      ; PAUSE instruction
         .case F_F30F38
         .case F_F30F3A  ; HRESET instruction
-            OutputByte(0xF3)
+            .if ( ![rsi].Prefix.Evex )
+                OutputByte(0xF3)
+            .endif
         .endsw
     .endif
 
@@ -266,7 +274,9 @@ output_opc proc __ccall uses rdi rbx
         .ifd ( GetCurrCpu() < P_386 )
             asmerr(2087)
         .endif
-        OutputByte(OPSIZ)
+        .if ( ![rsi].Prefix.Evex )
+            OutputByte(OPSIZ)
+        .endif
     .endif
 
     ;; Output segment prefix
@@ -309,6 +319,8 @@ output_opc proc __ccall uses rdi rbx
                     .if ( ah == 0xC0 && cl == 0x04 )
                         inc do_swap
                     .endif
+                .elseif ( ah == 0xC0 && [rsi].Encoding.ccFlags )
+                    inc do_swap
                 .endif
             .elseif ( ah == 0xC0 && ![rdi+instr_item].opnd_dir )
                 mov do_swap,2
@@ -347,7 +359,7 @@ output_opc proc __ccall uses rdi rbx
         .endif
     .endif
 
-    .if ( [rsi].ResW & RWF_VEX or RWF_EVEX )
+    .if ( [rsi].ResW & RWF_VEX or RWF_EVEX || [rsi].Prefix.Evex )
 
         .if ( [rsi].Prefix.Evex )
             OutputByte(0x62)
@@ -356,74 +368,71 @@ output_opc proc __ccall uses rdi rbx
         movzx ebx,[rsi].Vex
         and bl,0x80
         shl ebx,8
+
         mov al,[rdi].byte1_info
-        .switch al
-        .case F_0F
-        .case F_660F
-        .case F_F20F
-        .case F_F30F
-        .case F_F2660F
-        .case F_L10FW1
-        .case F_L166W1
-        .case F_L00FW1
-        .case F_L066W1
+        .if ( al != F_66MAP4 && [rdi].Evex.Apx ) ; add/or/..
+            mov al,F_NPMAP4
+            .if ( [rsi].Prefix.Osize )
+                mov al,F_66MAP4
+            .endif
+        .endif
+
+        .switch al ; BL = Evex.P0
+        .case F_0F, F_660F, F_F20F, F_F30F, F_F2660F, F_L10FW1, F_L166W1, F_L00FW1, F_L066W1
             or bl,0x01
            .endc
         .case F_0F38
             or bl,0x80
-        .case F_660F38
-        .case F_F20F38
-        .case F_F30F38
+        .case F_660F38, F_F20F38, F_F30F38
             or bl,0x02
            .endc
-        .case F_0F3A
-        .case F_660F3A
-        .case F_F20F3A
-        .case F_F30F3A
+        .case F_0F3A, F_660F3A, F_F20F3A, F_F30F3A
             or bl,0x03
            .endc
-        .case F_66MAP5 ; map 5 -- AVX512-FP16 instructions
-        .case F_F2MAP5
-        .case F_F3MAP5
-        .case F_NPMAP5
+        .case F_NPMAP4, F_66MAP4
+           ; map 4 -- APX_F instructions
+            or bl,0x04
+            .if ( [rsi].Rex2.B4 )
+                or bl,0x08 ; EVEX.X = High-16 register
+            .endif
+            .endc
+        .case F_66MAP5, F_F2MAP5, F_F3MAP5, F_NPMAP5
+            ; map 5 -- AVX512-FP16 instructions
             or bl,0x05
            .endc
-        .case F_66MAP6 ; map 6 -- AVX512-FP16 instructions
-        .case F_F2MAP6
-        .case F_F3MAP6
-        .case F_NPMAP6
+        .case F_66MAP6, F_F2MAP6, F_F3MAP6, F_NPMAP6
+            ; map 6 -- AVX512-FP16 instructions
             or bl,0x06
         .endsw
 
-        .switch al
-        .case F_660F
-        .case F_660F38
-        .case F_660F3A
-        .case F_66MAP6
-        .case F_66MAP5
-        .case F_L066W1
+        .switch al ; BH = Evex.P1
+        .case F_660F, F_660F38, F_660F3A, F_66MAP6, F_66MAP5, F_L066W1
             or bh,0x01
            .endc
-        .case F_F30F
-        .case F_F30F38
-        .case F_F30F3A
-        .case F_F3MAP5
-        .case F_F3MAP6
+        .case F_F30F, F_F30F38, F_F30F3A, F_F3MAP5, F_F3MAP6
             or bh,0x02
            .endc
-        .case F_F20F
-        .case F_F20F38
-        .case F_F20F3A
-        .case F_F2MAP6
-        .case F_F2MAP5
+        .case F_F20F, F_F20F38, F_F20F3A, F_F2MAP6, F_F2MAP5
             or bh,0x03
            .endc
-        .case F_L10FW0
-        .case F_L10FW1
+        .case F_L10FW0, F_L10FW1
             or bh,0x04
            .endc
-        .case F_L166W0
-        .case F_L166W1
+        .case F_66MAP4
+            ; map 4 -- APX_F instructions
+            or bh,0x01
+        .case F_NPMAP4
+            mov al,[rsi].scc
+            or bh,[rsi].Evex.P1
+            or [rsi].Evex.P2,al
+            .if ( [rsi].Prefix.Osize )
+                or bh,0x01
+            .endif
+            .if ( [rsi].Rex.W || [rsi].mem_type == MT_QWORD )
+                or bh,0x80
+            .endif
+            .endc
+        .case F_L166W0, F_L166W1
             or bh,0x05
         .endsw
 
@@ -480,7 +489,7 @@ output_opc proc __ccall uses rdi rbx
             .endsw
             or [rsi].Rex,cl
             or [rsi].Rex2,dl
-        .else
+        .elseif ( ![rsi].Encoding.ccFlags )
             or  bh,0x68     ; VEX.vvvv = 1101
             .if ( [rdi].Evex.vsib == 0 )
                 or bh,0x10  ; VEX.vvvv = 1111
@@ -502,7 +511,9 @@ output_opc proc __ccall uses rdi rbx
                 shl al,5
                 or  bl,al
             .endif
-            and bh,0x7F
+            .if ( ![rsi].Encoding.ccFlags && ![rdi].Evex.Apx )
+                and bh,0x7F
+            .endif
 
         .elseif ( [rdi].byte1_info >= F_0F38 || al & 0x0B )
 
@@ -523,7 +534,7 @@ output_opc proc __ccall uses rdi rbx
             and al,7
             shl al,5
             or  bl,al   ; P0.RXB
-            .if ( ![rsi].Rex.R )
+            .if ( ![rsi].Rex.R && ![rsi].Encoding.ccFlags && ![rdi].Evex.Apx )
                 or bh,0x80
             .endif
             .if ( [rsi].Prefix.Evex == 0 )
@@ -534,7 +545,9 @@ output_opc proc __ccall uses rdi rbx
         .if ( [rsi].Prefix.Evex )
 
             or  bh,0x04
-            and bh,0x7F
+            .if ( ![rsi].Encoding.ccFlags && ![rdi].Evex.Apx )
+                and bh,0x7F
+            .endif
             .if ( [rsi].Rex2.R4 == 0 )
                 or bl,0x10 ; EVEX.R4 High-16 register
             .endif
@@ -548,16 +561,15 @@ output_opc proc __ccall uses rdi rbx
             .endif
             mov w_size,al
 
-            .if ( [rsi].Rex2.X4 == 0 )
+            .if ( ![rsi].Rex2.X4 && ![rsi].Encoding.ccFlags )
                 mov [rsi].Evex.P2.V,1 ; EVEX.V High-16 NDS register
             .endif
-
 
             mov al,[rsi].rm_byte
             and al,MOD_11
             .if ( al == MOD_11 )
 
-                .if ( [rsi].Rex2.B4 )
+                .if ( [rsi].Rex2.B4 && ![rsi].Encoding.ccFlags && ![rdi].Evex.Apx )
                     and bl,not 0x40 ; EVEX.X = High-16 register
                 .endif
 
@@ -863,14 +875,14 @@ output_opc proc __ccall uses rdi rbx
             .endif
             OutputByte(ebx)
 
-            .if ( [rsi].Evex.P2.Mask && [rdi].Evex.Mask == 0 )
+            .if ( [rsi].Evex.P2.Mask && ![rdi].Evex.Mask )
                 asmerr( 2152 )
             .endif
             .if ( [rsi].Evex.P2.z && [rdi].Evex.Zeroing == 0 )
                 asmerr( 2152 )
             .endif
 
-            .if ( [rsi].Modifier.Broadcast && [rdi].Evex.Broadcast == 0 )
+            .if ( ( [rsi].Modifier.Broadcast || [rsi].Encoding.ZeroUpper ) && [rdi].Evex.Broadcast == 0 )
                 asmerr( 2152 )
             .endif
             .if ( [rsi].Modifier.Suppress )
@@ -1837,6 +1849,11 @@ codegen proc __ccall public uses rsi rdi rbx CodeInfo:ptr code_info, oldofs:uint
         lea rdx,vex_flags
         mov ecx,[rsi].token
         mov al,[rcx+rdx-VEX_START]
+        .if ( ecx >= T_CCMPT ) ; && ecx <= T_CTESTG )
+            mov [rsi].scc,al
+            mov [rsi].Encoding.ccFlags,1
+            mov al,0x02
+        .endif
         mov [rsi].Vex,al
 
         .if ( al & VX_L && ebx & ( OP_YMM or OP_M256 or OP_ZMM or OP_M512 ) )

@@ -359,7 +359,8 @@ patchtab64 instr_token \
     T_DOT_ALLOCSTACK,   ; add x64 directive part of directve.h (win64)
     T_JRCXZ,            ; branch instructions must be grouped together
     T_CDQE,             ; add x64 part of instruct.h
-    T_VPEXTRQ           ; add x64 part of instravx.h
+    T_VPEXTRQ,          ; add x64 part of instravx.h
+    T_CCMPT
 
 ; keywords to be removed for 64-bit
 patchtab32 instr_token \

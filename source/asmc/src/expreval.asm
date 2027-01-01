@@ -74,18 +74,20 @@ ConstError proc fastcall opnd1:expr_t, opnd2:expr_t
     endp
 
 
-TokenAssign proc fastcall opnd1:expr_t, opnd2:expr_t
+TokenAssign proc fastcall uses rsi rdi opnd1:expr_t, opnd2:expr_t
 
     ; note that offsetof() is used. This means, don't change position
     ; of field <type> in expr!
 
-    xchg rsi,rdx
-    mov rax,rdi
+    mov rsi,rdx
     mov rdi,rcx
+    mov rdx,rcx
+    mov eax,[rcx].expr.ins_modifier
     mov ecx,offsetof( expr, type ) / 4
     rep movsd
-    mov rdi,rax
-    mov rsi,rdx
+    .if ( eax )
+        mov [rdx].expr.ins_modifier,1
+    .endif
     ret
     endp
 
@@ -969,9 +971,9 @@ StringIsEvexModifier proc fastcall tok:token_t, tokenarray:token_t
         mov [rcx].asm_tok.Modifier,1
        .return( true )
     .endif
-    .if ( [rdx].asm_tok.token == T_STRING )
+    .while ( [rdx].asm_tok.token == T_STRING )
         add rdx,asm_tok
-    .endif
+    .endw
     .if ( [rdx].asm_tok.tokval == T_INVOKE || [rdx].asm_tok.token != T_INSTRUCTION )
         .return( false )
     .endif
@@ -984,6 +986,13 @@ StringIsEvexModifier proc fastcall tok:token_t, tokenarray:token_t
                 inc rdx
                 mov eax,[rdx]
                .gotosw
+            .case 'd' ; {dfv=...}
+                or eax,0x202020
+                .if eax == '=vfd'
+                    mov [rcx].asm_tok.Modifier,1
+                   .return( 2 )
+                .endif
+                .break
             .case 'k' ; {k1}
                 .break .if ah < '1'
                 .break .if ah > '7'
@@ -1068,6 +1077,14 @@ get_operand proc __ccall uses rsi rdi rbx opnd:expr_t, idx:ptr int_t, tokenarray
                 .ifd ( StringIsEvexModifier(rbx, tokenarray ) == 0 )
                     mov [rdi].kind,EXPR_CONST
                     mov [rdi].quoted_string,rbx
+                .elseif ( rbx > tokenarray && [rbx-asm_tok].token == T_INSTRUCTION )
+                    inc i
+                    mov rdx,idx
+                    inc dword ptr [rdx]
+                    add rbx,asm_tok
+                    mov al,[rbx].token
+                    mov [rdi].ins_modifier,1
+                   .gotosw
                 .endif
                 .endc
             .else

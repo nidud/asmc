@@ -3608,6 +3608,7 @@ IsType proc fastcall name:string_t
     .return ( NULL )
     endp
 
+
 ;
 ; Handles {modifiers}
 ;
@@ -3620,17 +3621,54 @@ IsType proc fastcall name:string_t
 ; Suppress All Exceptions    {sae}    - __MM_FROUND_NO_EXC
 ; Merge Mask                 {k1}
 ; Zero Mask                  {k1}{z}
+; ccFlags                    {dfv=...}
 ;
 
 ParsEvexModifier proc fastcall string:string_t, CodeInfo:ptr code_info
 
     mov eax,[rcx]
+    or  al,0x20
     .switch al
     .case 9
     .case ' '
         inc rcx
         mov eax,[rcx]
        .gotosw
+    .case 'd' ; {dfv=...}
+        or eax,0x202020
+        .endc .if eax != '=vfd'
+        mov [rdx].code_info.Encoding.ccFlags,1
+        .for ( rcx+=4 : byte ptr [rcx] : )
+            mov ax,[rcx]
+            inc rcx
+            or  ax,0x2020
+            .switch pascal al
+            .case '0'
+               .break
+            .case ','
+            .case ' '
+            .case 9
+            .case 'c'
+                .return( 0 ) .if ah != 'f'
+                inc rcx
+                mov [rdx].code_info.Evex.P1.v0,1 ; CF
+            .case 'z'
+                .return( 0 ) .if ah != 'f'
+                inc rcx
+                mov [rdx].code_info.Evex.P1.v1,1 ; ZF
+            .case 's'
+                .return( 0 ) .if ah != 'f'
+                inc rcx
+                mov [rdx].code_info.Evex.P1.v2,1 ; SF
+            .case 'o'
+                .return( 0 ) .if ah != 'f'
+                inc rcx
+                mov [rdx].code_info.Evex.P1.v3,1 ; OF
+            .default
+               .return( 0 )
+            .endsw
+        .endf
+        .return( 1 )
     .case 'k' ; {k1}
         .endc .if ah < '1'
         .endc .if ah > '7'
@@ -3881,12 +3919,13 @@ endif
 
     ; handle directives and (anonymous) data items
 
+    xor eax,eax
+    mov ecx,sizeof(CodeInfo) / 4
+    lea rdi,CodeInfo
+    rep stosd
+    mov j,eax
     imul esi,i,asm_tok
     add rsi,rbx
-
-    mov j,0
-    mov CodeInfo.Prefix,0
-    mov CodeInfo.Encoding,0
 
     .if ( MODULE.ComStack )
 
@@ -3927,20 +3966,14 @@ endif
             ;    the separate namespace allows this syntax here.
             ;
             .if ( [rbx+asm_tok].token == T_DIRECTIVE )
-
                 inc i
                 add rsi,asm_tok
-
             .else
-
                 mov sym,IsType( [rbx].string_ptr )
                 .if ( rax == NULL )
-
                     inc i
                     add rsi,asm_tok
-
                 .elseif ( CurrStruct )
-
                     xor eax,eax
                     .if ( [rbx+asm_tok].token == T_STYPE )
                         inc eax
@@ -4083,26 +4116,23 @@ endif
 
                 .if ( [rbx].token == T_ID )
 
-                    mov rcx,[rbx].string_ptr
-                    mov eax,[rcx]
-                    or  eax,0x20202020
-                    mov cl,[rcx+4]
-
-                    .if ( eax == 'xeve' && cl == 0 )
+                    mov eax,[rbx].hash1
+                    .switch eax
+                    .case HASH(EVEX)
                         mov CodeInfo.Prefix.Evex,1
                         jmp init_prefix
-                    .elseif ( eax == ' xev' )
+                    .case HASH(VEX)
                         ; should generate REX prefix unconditionally
                         ; and {vex} should "prefer" REX prefix
                         mov CodeInfo.Prefix.Vex,1
                         jmp init_prefix
-                    .elseif ( eax == '2xev' && cl == 0 )
+                    .case HASH(VEX2)
                         mov CodeInfo.Prefix.Vex2,1
                         jmp init_prefix
-                    .elseif ( eax == '3xev' && cl == 0 )
+                    .case HASH(VEX3)
                         mov CodeInfo.Prefix.Vex3,1
                         jmp init_prefix
-                    .endif
+                    .endsw
                 .endif
 
                 .if ( GetOperator( &[rbx+asm_tok] ) )
@@ -4126,30 +4156,45 @@ init_prefix:
 
         .elseif ( i == 0 && [rbx].dirtype == '{' )
 
-            mov rcx,[rbx].string_ptr
-            mov eax,[rcx]
-            .if ( [rbx].stringlen == 4 )
-                or  eax,0x20202020
-                .switch eax
-                .case 'xeve'
+            .for ( : [rsi].dirtype == '{' : rsi+=asm_tok, i++ )
+
+                mov rdx,[rsi].string_ptr
+                movzx eax,byte ptr [rdx]
+                or al,0x20
+                xor eax,( FNVPRIME * FNVBASE ) and 0xFFFFFFFF
+                .for ( edi = 1 : edi < [rsi].stringlen : edi++ )
+                    imul eax,eax,FNVPRIME
+                    mov cl,[rdx+rdi]
+                    or  cl,0x20
+                    xor al,cl
+                .endf
+                .switch pascal eax
+                .case HASH(vex)   : mov CodeInfo.Prefix.Vex,1
+                .case HASH(vex2)  : mov CodeInfo.Prefix.Vex2,1
+                .case HASH(vex3)  : mov CodeInfo.Prefix.Vex3,1
+                .case HASH(evex)  : mov CodeInfo.Prefix.Evex,1
+                .case HASH(load)  : mov CodeInfo.Encoding.Load,1
+                .case HASH(store) : mov CodeInfo.Encoding.Store,1
+                .case HASH(nf)
                     mov CodeInfo.Prefix.Evex,1
-                    jmp init_prefix
-                .case '2xev'
-                    mov CodeInfo.Prefix.Vex2,1
-                    jmp init_prefix
-                .case '3xev'
-                    mov CodeInfo.Prefix.Vex3,1
-                    jmp init_prefix
-                .case 'daol'
-                    mov CodeInfo.Encoding.Load,1
-                    jmp init_prefix
+                    or  CodeInfo.Evex.P2,0x04 ; suppresses RFLAGS updates (a2 = 1)
+                    mov CodeInfo.Encoding.NoFlags,1
+                .case HASH(zu)
+                    mov CodeInfo.Prefix.Evex,1
+                    mov CodeInfo.Evex.P2.b,1
+                    mov CodeInfo.Encoding.ZeroUpper,1
+                .default
+                    .break
                 .endsw
-            .elseif ( [rbx].stringlen == 3 && eax == 'xev' )
-                mov CodeInfo.Prefix.Vex,1
-                jmp init_prefix
-            .elseif ( [rbx].stringlen == 5 && eax == 'rots' )
-                mov CodeInfo.Encoding.Store,1
-                jmp init_prefix
+            .endf
+            imul esi,i,asm_tok
+            add rsi,rbx
+            .if ( CodeInfo.Prefix.Evex )
+                .if ( [rsi].tokval == T_CMP )
+                    mov [rsi].tokval,T_CCMPT
+                .elseif ( [rsi].tokval == T_TEST )
+                    mov [rsi].tokval,T_CTESTT
+                .endif
             .endif
         .endif
     .endif
@@ -4166,18 +4211,10 @@ init_prefix:
 
     ; init CodeInfo
 
-    mov dl,CodeInfo.Prefix
-    mov dh,CodeInfo.Encoding
-    xor eax,eax
-    mov ecx,sizeof(CodeInfo) / 4
-    lea rdi,CodeInfo
-    rep stosd
     mov CodeInfo.inst,EMPTY
     mov CodeInfo.RegOverride,EMPTY
     mov CodeInfo.mem_type,MT_EMPTY
     mov CodeInfo.Ofssize,MODULE.Ofssize
-    mov CodeInfo.Prefix,dl
-    mov CodeInfo.Encoding,dh
 
     ; instruction prefix?
     ;
@@ -4289,12 +4326,10 @@ init_prefix:
                 ;
                 mov rc,ExpandHllProcEx( rdi, j, rbx )
                 free_line(rdi)
-
                 .if ( rc == ERROR )
                    .return(ERROR)
                 .endif
                 .if ( rc == STRING_EXPANDED )
-
                     FStoreLine(0)
                    .return( NOT_ERROR )
                 .endif
@@ -4379,10 +4414,18 @@ init_prefix:
 
         imul esi,i,asm_tok
         add rsi,tokenarray
+        lea rbx,[rsi-asm_tok]
 
-        .if ( [rsi-asm_tok].Modifier )
+        .if ( opndx[rdi].ins_modifier )
+            .for ( rbx = tokenarray : [rbx].token == T_STRING : rbx += asm_tok )
+            .endf
+            add rbx,asm_tok
+        .endif
 
-            lea rbx,[rsi-asm_tok] ; get transform modifiers
+        .if ( [rbx].Modifier )
+
+            ; get transform modifiers
+
             .if ( [rbx].token == T_STRING )
 
                 mov rax,[rbx].string_ptr
@@ -4555,6 +4598,9 @@ init_prefix:
 
             lea rdi,vex_flags
             movzx edi,byte ptr [rdi+rax-VEX_START]
+            .if ( eax >= T_CCMPT ) ; && eax <= T_CTESTG )
+                mov edi,0x02
+            .endif
 
             .if ( ( eax < T_ANDN || eax > T_PEXT ) && ( ecx & ( OP_R32 or OP_R64 ) ) )
             .elseif ( edi & VX_NND && !( eax == T_VMOVSH && j == 3 ) )

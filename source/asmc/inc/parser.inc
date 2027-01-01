@@ -251,7 +251,7 @@ opnd_item       ENDS
 ;
 ; These may also be set by option avxencoding
 
-define VEX_PREFIX 0x1F
+define VEX_PREFIX 0x0F
 
 
 .enum {
@@ -291,6 +291,7 @@ define VEX_PREFIX 0x1F
     ends
    .ends
 
+
 ; Flags used for instructions
 ; VEX flags is "general" for each instruction
 ; EVEX flags is set for all instruction variants
@@ -327,7 +328,7 @@ define ER       0x0800  ; Support {er} ({rx-sae})
 define ZR       0x1000  ; Support {z}
 define SZ       0x2000  ; Support {sae} for ZMM only
 define EZ       0x2000  ; Support {er}  for ZMM only
-; ...
+define APX      0x4000  ; Support {nf} {evex}
 define LLIG     0x8000  ; EVEX.L'L Ignored
 
 .template Instruction
@@ -352,7 +353,7 @@ define LLIG     0x8000  ; EVEX.L'L Ignored
      Rounding   dw : 1 ?    ; Support {rx-sae} {er}
      Zeroing    dw : 1 ?    ; Support {z} Zeroing/Merging
      ErSaeZ     dw : 1 ?    ; Support {sae} / {er} for ZMM only
-     Unused     dw : 1 ?    ; ...
+     Apx        dw : 1 ?    ; Support {nf} {evex}
      LIgnored   dw : 1 ?    ; LLIG
     ends
     opcode      db ?        ; opcode byte
@@ -390,6 +391,9 @@ endif
     record Encoding
      Load       db : 1 ?    ; register is the destination (r/m = src)
      Store      db : 1 ?    ; register is the source (r/m = dst)
+     NoFlags    db : 1 ?    ; suppresses RFLAGS updates {nf}
+     ZeroUpper  db : 1 ?    ; {zu}
+     ccFlags    db : 1 ?    ; {dfv=...}
     ends
     record Rex
      B          db : 1 ?    ; Base  0-15 of ModR/M or SIB base
@@ -409,8 +413,24 @@ endif
      R4         db : 1 ?    ; Reg   16-31 of ModR/M REG
      M          db : 1 ?    ; map 0 (1-byte opcodes) or map 1 (2-byte opcodes, +0x0F)
     ends
-    struct Evex             ; EVEX.P2 - User settings
-     record P2
+    struct Evex
+     record P1              ; EVEX.P1 - User settings
+      p0        db : 1 ?
+      p1        db : 1 ?
+      X4        db : 1 ?
+      v0        db : 1 ?
+      v1        db : 1 ?
+      v2        db : 1 ?
+      v3        db : 1 ?
+      W         db : 1 ?
+     ends
+     record P2              ; EVEX.P2 - User settings
+      ;
+      ; Standard AVX-512 layout: [ z | L' L | b  | v' | a2 a1 a0 ]
+      ; APX Map 4 layout:        [ z | L' L | ND | v4 | NF a1 a0 ]
+      ; - NF (a2) = 0 (updates RFLAGS)
+      ; - NF (a2) = 1 (suppresses RFLAGS updates) -- {nf} prefix
+      ;
       Mask      db : 3 ?    ; Embedded opmask register specifier: {k1..k7}
       V         db : 1 ?    ; Combine with vvvv or when VSIB present
       b         db : 1 ?    ; Brodcast/RC/SAE Context: {1to2/4/8/16}
@@ -444,6 +464,7 @@ endif
      X_ZMM      db : 1 ?
     ends
     HLE         db ?        ; Hardware Lock Elision Prefix Hints
+    scc         db ?        ; CCMP*/CTEST*
     token       dd ?
     inst        int_t ?
     RegOverride int_t ?
